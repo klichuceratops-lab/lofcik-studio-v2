@@ -1,10 +1,10 @@
 ---
 title: "Przestronne M3 po wymianie instalacji (Pod wykończenie) — Stare Tarnowice"
-subtitle: "Nowa elektryka, hydraulika i gładzie już gotowe — łazienkę, kuchnię i podłogi urządzasz po swojemu lub zlecasz nam"
+subtitle: "Nowa elektryka, hydraulika i gładzie już gotowe — łazienkę, kuchnię i podłogi urządzasz dokładnie po swojemu"
 status: "dostepne"
 finishStandard: "pod-wykonczenie"
 featured: true
-order: 3
+order: 4
 city: "Tarnowskie Góry"
 district: "Stare Tarnowice"
 streetHint: "rejon ul. Wyszyńskiego / Morcinka"
@@ -26,8 +26,8 @@ gallery:
     alt: "Salon po gładziach i wymianie instalacji przygotowany pod podłogi — Stare Tarnowice"
     room: "Salon po gładziach i wylewkach"
   - url: "/images/osada-jana-after.webp"
-    alt: "Przykładowy standard wykończenia pod klucz przez Lofcik Studio"
-    room: "Możliwy efekt wykończenia (inspiracja)"
+    alt: "Przykładowy układ pokoju dziennego po urządzeniu"
+    room: "Inspiracja aranżacyjna"
 roomBreakdown:
   - name: "Salon z miejscem pod aneks lub jadalnię"
     area: 21.5
@@ -41,10 +41,10 @@ roomBreakdown:
   - name: "Przedpokój"
     area: 4.5
 highlights:
-  - "0% prowizji — zakup bezpośrednio od Lofcik Studio"
-  - "Brudne prace już za Tobą: nowa elektryka 3-fazowa, hydraulika i gładzie"
+  - "0% prowizji — zakup bezpośrednio od właściciela"
+  - "Najcięższe prace już za Tobą: nowa elektryka 3-fazowa, hydraulika i gładzie"
   - "Pełna swoboda wyboru płytek, podłóg, drzwi i zabudowy kuchennej"
-  - "Na życzenie możemy dokończyć łazienkę lub cały lokal według Twojego projektu"
+  - "Dwustronny rozkład na wygodnym 1. piętrze w niskim bloku"
 renovationScope:
   - "Nowa miedziana instalacja elektryczna (3-fazowa 400V pod indukcję) z nową rozdzielnicą"
   - "Wymieniona instalacja wodno-kanalizacyjna (podejścia pod prysznic lub wannę i pralkę)"
@@ -72,6 +72,6 @@ nearbyPlaces:
 
 ### Idealny kompromis między ceną a własnym stylem
 
-Propozycja dla osób, które nie chcą kuć ścian, szukać elektryka i hydraulika ani znosić kurzu, ale chcą samodzielnie wybrać kolor płytek, podłogi i styl kuchni.
+Propozycja dla osób, które nie chcą kuć ścian ani znosić kurzu po pracach rozbiórkowych, ale chcą samodzielnie wybrać kolor płytek, podłogi i styl kuchni.
 
-Mieszkanie leży na **1. piętrze w niskim bloku w Starych Tarnowicach** i oferuje bardzo ustawny, dwustronny rozkład **53,0 m²**. Jeżeli w trakcie oględzin zdecydujesz, że chcesz zlecić nam wykończenie łazienki albo reszty lokalu — przygotujemy konkretną wycenę i zrealizujemy prace po zakupie.
+Mieszkanie leży na **1. piętrze w niskim bloku w Starych Tarnowicach** i oferuje bardzo ustawny, dwustronny rozkład **53,0 m²** z czystą księgą wieczystą i ogrzewaniem miejskim PEC.

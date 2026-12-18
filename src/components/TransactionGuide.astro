@@ -1,0 +1,437 @@
+---
+const buySteps = [
+  {
+    num: '01',
+    title: 'Kontakt i spokojne oględziny',
+    desc: 'Oglądasz mieszkanie w dogodnym terminie — bezpośrednio z właścicielem, bez pośrednika i presji czasu.',
+  },
+  {
+    num: '02',
+    title: 'Wgląd w dokumenty lokalu',
+    desc: 'Otrzymujesz numer księgi wieczystej, wysokość opłat, stan prawny oraz pełne informacje o stanie technicznym.',
+  },
+  {
+    num: '03',
+    title: 'Umowa rezerwacyjna lub kredyt',
+    desc: 'Jeśli kupujesz na kredyt, przekazujemy komplet zaświadczeń dla rzeczoznawcy bankowego i dopasowujemy termin.',
+  },
+  {
+    num: '04',
+    title: 'Akt notarialny i klucze',
+    desc: 'Finalizujemy sprzedaż w kancelarii notarialnej, podpisujemy protokół zdawczo-odbiorczy i przekazujemy klucze.',
+  },
+];
+
+const sellSteps = [
+  {
+    num: '01',
+    title: 'Krótka rozmowa lub opis',
+    desc: 'Podajesz miasto/dzielnicę (np. Tarnowskie Góry, Miechowice, Stroszek, Radzionków), metraż i orientacyjny stan.',
+  },
+  {
+    num: '02',
+    title: 'Jedno spotkanie na miejscu',
+    desc: 'Przyjeżdżamy w dogodnej porze — bez fotografowania do portali i bez dziesiątek obcych osób w mieszkaniu.',
+  },
+  {
+    num: '03',
+    title: 'Konkretna propozycja cenowa',
+    desc: 'Przedstawiamy jasną ofertę zakupu na własny rachunek. Masz czas na spokojne zastanowienie — zero nacisku.',
+  },
+  {
+    num: '04',
+    title: 'Notariusz i wypłata',
+    desc: 'Pomagamy skompletować zaświadczenia, ustalamy wygodną datę wyprowadzki i bezpiecznie rozliczamy transakcję.',
+  },
+];
+
+const checklist = [
+  {
+    id: 'kw',
+    title: 'Księga Wieczysta (działy III i IV)',
+    note: 'Sprawdzenie, czy lokal nie ma hipotek, służebności ani roszczeń osób trzecich.',
+  },
+  {
+    id: 'oplaty',
+    title: 'Zaświadczenie o braku zaległości',
+    note: 'Potwierdzenie ze spółdzielni lub wspólnoty, że czynsz i fundusz remontowy są opłacone.',
+  },
+  {
+    id: 'meldunek',
+    title: 'Brak osób zameldowanych',
+    note: 'Zaświadczenie z urzędu miasta potwierdzające, że nikt nie jest zameldowany na pobyt stały ani czasowy.',
+  },
+  {
+    id: 'podstawa',
+    title: 'Podstawa nabycia / kwestie spadkowe',
+    note: 'Akt notarialny, postanowienie sądu lub akt poświadczenia dziedziczenia potwierdzające prawo własności.',
+  },
+  {
+    id: 'energia',
+    title: 'Świadectwo charakterystyki energetycznej',
+    note: 'Dokument obowiązkowy przy sprzedaży nieruchomości u notariusza.',
+  },
+];
+---
+
+<section class="section surface-light guide-section reveal" aria-labelledby="guide-heading">
+  <div class="container">
+    <div class="guide-head">
+      <div>
+        <span class="eyebrow">Prosto i bez niespodzianek</span>
+        <h2 id="guide-heading" class="guide-title">Jak przebiega transakcja krok po kroku</h2>
+      </div>
+
+      <div class="seg-tabs" role="tablist" aria-label="Wybierz ścieżkę transakcji">
+        <button type="button" role="tab" aria-selected="true" class="seg-tab is-active" data-guide-tab="buy">
+          Kupuję mieszkanie
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="seg-tab" data-guide-tab="sell">
+          Sprzedaję mieszkanie
+        </button>
+      </div>
+    </div>
+
+    <div class="guide-steps" data-guide-panel="buy">
+      {buySteps.map((s) => (
+        <article class="step-card">
+          <span class="step-num num">{s.num}</span>
+          <h3>{s.title}</h3>
+          <p>{s.desc}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="guide-steps" data-guide-panel="sell" hidden>
+      {sellSteps.map((s) => (
+        <article class="step-card">
+          <span class="step-num num">{s.num}</span>
+          <h3>{s.title}</h3>
+          <p>{s.desc}</p>
+        </article>
+      ))}
+    </div>
+
+    <!-- Interactive Document Checklist -->
+    <div class="chk-box">
+      <div class="chk-head">
+        <div>
+          <span class="eyebrow">Praktyczna checklista</span>
+          <h3>5 dokumentów bezpiecznej transakcji</h3>
+          <p>
+            Odznaczaj punkty podczas własnych poszukiwań lub sprzedaży. W naszych ofertach każdy z nich weryfikujemy przed podpisaniem aktu notarialnego.
+          </p>
+        </div>
+        <div class="chk-progress-wrap num">
+          <span id="chk-count">0 / 5 sprawdzonych</span>
+          <div class="chk-track" aria-hidden="true">
+            <div id="chk-fill" class="chk-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="chk-list">
+        {checklist.map((item) => (
+          <li>
+            <label class="chk-item">
+              <input type="checkbox" class="chk-input" data-chk-id={item.id} />
+              <span class="chk-custom" aria-hidden="true"></span>
+              <span class="chk-text">
+                <strong>{item.title}</strong>
+                <small>{item.note}</small>
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  const guideTabs = document.querySelectorAll<HTMLButtonElement>('[data-guide-tab]');
+  const guidePanels = document.querySelectorAll<HTMLElement>('[data-guide-panel]');
+
+  guideTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const mode = tab.dataset.guideTab;
+      guideTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      guidePanels.forEach((p) => {
+        const show = p.dataset.guidePanel === mode;
+        p.hidden = !show;
+        if (show) {
+          p.classList.remove('panel-animate');
+          void p.offsetWidth;
+          p.classList.add('panel-animate');
+        }
+      });
+    });
+  });
+
+  const chkInputs = document.querySelectorAll<HTMLInputElement>('.chk-input');
+  const chkCount = document.getElementById('chk-count');
+  const chkFill = document.getElementById('chk-fill');
+  const STORAGE_KEY = 'lofcik_doc_checklist_v1';
+
+  let savedIds: string[] = [];
+  try {
+    savedIds = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch {
+    savedIds = [];
+  }
+
+  function updateChecklistUI() {
+    const total = chkInputs.length;
+    const done = Array.from(chkInputs).filter((i) => i.checked).length;
+    if (chkCount) chkCount.textContent = `${done} / ${total} sprawdzonych`;
+    if (chkFill) chkFill.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
+  }
+
+  chkInputs.forEach((input) => {
+    const id = input.dataset.chkId || '';
+    if (savedIds.includes(id)) input.checked = true;
+
+    input.addEventListener('change', () => {
+      const current = Array.from(chkInputs)
+        .filter((i) => i.checked)
+        .map((i) => i.dataset.chkId || '');
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+      } catch {
+        // Ignore storage quota errors
+      }
+      updateChecklistUI();
+    });
+  });
+
+  updateChecklistUI();
+</script>
+
+<style>
+  .guide-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+
+  @media (min-width: 860px) {
+    .guide-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .guide-title {
+    font-size: var(--text-2xl);
+    margin-top: 0.35rem;
+  }
+
+  .guide-steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 2.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .guide-steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .guide-steps {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .step-card {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--brick-tint);
+    color: var(--brick-deep);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+
+  .step-card h3 {
+    font-size: 1.05rem;
+  }
+
+  .step-card p {
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    line-height: 1.6;
+  }
+
+  /* Checklist */
+  .chk-box {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .chk-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 1.15rem;
+  }
+
+  @media (min-width: 860px) {
+    .chk-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .chk-head h3 {
+    font-size: var(--text-xl);
+    margin-top: 0.35rem;
+  }
+
+  .chk-head p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+    margin-top: 0.35rem;
+    max-width: 56ch;
+  }
+
+  .chk-progress-wrap {
+    min-width: 11.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--brick-deep);
+  }
+
+  .chk-track {
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-light-muted);
+    overflow: hidden;
+  }
+
+  .chk-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: var(--radius-pill);
+    background: var(--sage);
+    transition: width 320ms var(--ease-architectural);
+  }
+
+  .chk-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 860px) {
+    .chk-list {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem 1.25rem;
+    }
+  }
+
+  .chk-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-light);
+    border: 1px solid var(--border-light);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+  }
+
+  .chk-item:hover {
+    border-color: var(--border-light-strong);
+  }
+
+  .chk-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .chk-custom {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 6px;
+    border: 1.8px solid var(--border-light-strong);
+    background: #ffffff;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    display: grid;
+    place-items: center;
+    transition: all var(--dur-fast) ease;
+  }
+
+  .chk-input:focus-visible + .chk-custom {
+    outline: 2px solid var(--brick);
+    outline-offset: 2px;
+  }
+
+  .chk-input:checked + .chk-custom {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .chk-input:checked + .chk-custom::after {
+    content: '';
+    width: 6px;
+    height: 10px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .chk-text strong {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--ink-on-light);
+  }
+
+  .chk-text small {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    margin-top: 0.15rem;
+  }
+
+  .chk-input:checked ~ .chk-text strong {
+    color: var(--sage);
+  }
+</style>

@@ -4,7 +4,7 @@ subtitle: "Wysokie wnętrza (3,05 m), oryginalna oczyszczona cegła, 3 pokoje po
 status: "dostepne"
 finishStandard: "pod-klucz"
 featured: true
-order: 2
+order: 1
 city: "Tarnowskie Góry"
 district: "Śródmieście"
 streetHint: "rejon ul. Krakowskiej / Parku Miejskiego"

@@ -1,18 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BuyerSellerCalculator from '../components/BuyerSellerCalculator.astro';
 import LeadForm from '../components/LeadForm.astro';
 import { SITE_CONFIG } from '../config/site';
 import { withBase } from '../utils/paths';
 
 const breadcrumbs = [
   { name: 'Strona główna', url: '/' },
-  { name: 'Skup mieszkań Tarnowskie Góry', url: '/skup-mieszkan' },
+  { name: 'Sprzedaj nam mieszkanie', url: '/skup-mieszkan' },
 ];
 
 const skupSchema = {
   '@context': 'https://schema.org',
   '@type': 'Service',
-  name: 'Bezpośredni zakup mieszkań do remontu w Tarnowskich Górach — Lofcik Studio',
+  name: 'Bezpośredni zakup mieszkań — Tarnowskie Góry, Bytom (Miechowice, Stroszek), Radzionków, Piekary',
   provider: {
     '@type': 'RealEstateAgent',
     name: SITE_CONFIG.legalName,
@@ -20,7 +21,12 @@ const skupSchema = {
   },
   areaServed: [
     'Tarnowskie Góry',
+    'Bytom',
+    'Miechowice, Bytom',
+    'Stroszek, Bytom',
+    'Sucha Góra, Bytom',
     'Radzionków',
+    'Piekary Śląskie',
     'Miasteczko Śląskie',
     'Świerklaniec',
     'Zbrosławice',
@@ -28,13 +34,13 @@ const skupSchema = {
     'Powiat tarnogórski',
   ],
   description:
-    'Bezpośredni zakup mieszkań do remontu, po rodzinie lub ze skomplikowanym stanem prawnym w Tarnowskich Górach i powiecie tarnogórskim bez pośredników.',
+    'Bezpośredni zakup mieszkań w każdym stanie w Tarnowskich Górach, Bytomiu (Miechowice, Stroszek, Sucha Góra), Radzionkowie i Piekarach Śląskich bez pośredników.',
 };
 ---
 
 <BaseLayout
-  title="Skup mieszkań do remontu Tarnowskie Góry — Bezpośrednio i spokojnie"
-  description="Chcesz sprzedać mieszkanie do remontu lub ze spadku w Tarnowskich Górach, Radzionkowie lub Świerklańcu bez agencji i prowizji? Lofcik Studio kupi Twój lokal bezpośrednio na uczciwych warunkach."
+  title="Sprzedaj nam mieszkanie — Tarnowskie Góry, Bytom (Miechowice, Stroszek), Radzionków"
+  description="Chcesz sprzedać mieszkanie do remontu, starsze lub ze spadku w Tarnowskich Górach, Bytomiu (Miechowice, Stroszek), Radzionkowie lub Piekarach Śląskich? Kupimy je bezpośrednio, bez prowizji."
   breadcrumbs={breadcrumbs}
   customSchema={skupSchema}
 >
@@ -46,9 +52,9 @@ const skupSchema = {
         <span>Sprzedaj nam mieszkanie</span>
       </nav>
       <span class="eyebrow">Zakup bezpośredni &middot; Bez pośredników</span>
-      <h1 class="skup-h1">Kupimy Twoje mieszkanie w Tarnowskich Górach i okolicy</h1>
+      <h1 class="skup-h1">Kupimy Twoje mieszkanie w Tarnowskich Górach, Bytomiu i okolicy</h1>
       <p class="skup-lead">
-        Kupujemy mieszkania bezpośrednio na własny rachunek — w dowolnym stanie. Bez wystawiania ogłoszeń, bez prowizji agencji i bez codziennego oprowadzania obcych osób.
+        Działamy w Tarnowskich Górach, Bytomiu (Miechowice, Stroszek, Sucha Góra), Radzionkowie, Piekarach Śląskich i powiecie tarnogórskim. Kupujemy mieszkania bezpośrednio na własny rachunek — w dowolnym stanie.
       </p>
       <div class="skup-cta-row">
         <a href="#wycena" class="btn btn-primary">Opisz mieszkanie do wyceny &darr;</a>
@@ -61,28 +67,32 @@ const skupSchema = {
 
   <section class="section surface-light">
     <div class="container">
-      <div class="skup-profiles">
+      <div class="skup-profiles reveal-stagger">
         <article class="skup-card">
           <span class="skup-num num">01</span>
-          <h2>Lokale do generalnego remontu</h2>
+          <h2>Lokale do remontu lub starsze</h2>
           <p>
-            Mieszkania 1-, 2-, 3- i 4-pokojowe w blokach oraz kamienicach w Tarnowskich Górach, Radzionkowie, Nakle Śląskim, Świerklańcu, Piekarach i Bytomiu — w oryginalnym stanie z dawnych lat.
+            Mieszkania 1-, 2-, 3- i 4-pokojowe w blokach i kamienicach — od oryginalnego stanu sprzed lat po lokale wymagające generalnej modernizacji.
           </p>
         </article>
         <article class="skup-card">
           <span class="skup-num num">02</span>
-          <h2>Mieszkania ze spadku lub stojące puste</h2>
+          <h2>Mieszkania ze spadku lub puste</h2>
           <p>
-            Nie musisz opróżniać lokalu ze starych mebli ani organizować remontu na odległość. Kupujemy mieszkanie w obecnym stanie i bierzemy logistykę na siebie.
+            Nie musisz opróżniać lokalu ze starych mebli ani organizować remontu na odległość. Kupujemy mieszkanie w obecnym stanie i bierzemy formalności na siebie.
           </p>
         </article>
         <article class="skup-card">
           <span class="skup-num num">03</span>
-          <h2>Dla osób ceniących spokój i dyskrecję</h2>
+          <h2>Spokój, dyskrecja i brak prowizji</h2>
           <p>
-            Bez dziesiątek telefonów od pośredników i codziennego oprowadzania obcych osób. Rozmawiasz po sąsiedzku bezpośrednio z właścicielem firmy.
+            Bez dziesiątek telefonów od pośredników i codziennego oprowadzania obcych osób. Rozmawiasz bezpośrednio z osobą decyzyjną — bez presji czasu.
           </p>
         </article>
+      </div>
+
+      <div style="margin-bottom: 3.5rem;">
+        <BuyerSellerCalculator defaultMode="sell" idPrefix="skup-calc" />
       </div>
 
       <div id="wycena" class="skup-form-grid">
@@ -90,7 +100,7 @@ const skupSchema = {
           <span class="eyebrow">Niezobowiązująca wycena</span>
           <h2>Zostaw krótki opis swojego mieszkania</h2>
           <p>
-            Oddzwonimy, dopytamy o szczegóły i umówimy się na spokojne obejrzenie lokalu. Po spotkaniu dostaniesz konkretną propozycję cenową i czas na przemyślenie — bez żadnej presji.
+            Oddzwonimy, dopytamy o szczegóły i umówimy się na spokojne obejrzenie lokalu. Po spotkaniu dostaniesz konkretną propozycję cenową i czas na przemyślenie.
           </p>
           <div class="skup-direct-box">
             <span>Wolisz porozmawiać od razu?</span>
@@ -123,7 +133,7 @@ const skupSchema = {
     margin-top: 0.85rem;
     color: var(--ink-on-light-muted);
     font-size: var(--text-lg);
-    max-width: 56ch;
+    max-width: 58ch;
   }
 
   .skup-cta-row {
@@ -136,8 +146,8 @@ const skupSchema = {
   .skup-profiles {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.5rem;
-    margin-bottom: 4rem;
+    gap: 1.25rem;
+    margin-bottom: 3rem;
   }
 
   @media (min-width: 900px) {
@@ -147,23 +157,25 @@ const skupSchema = {
   }
 
   .skup-card {
-    padding: 2rem;
-    background-color: var(--bg-light-elevated);
+    padding: 1.75rem;
+    background-color: #ffffff;
     border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-subtle);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.65rem;
   }
 
   .skup-num {
     font-family: var(--font-display);
-    font-size: 1.85rem;
+    font-size: 1.65rem;
     color: var(--brick-deep);
     line-height: 1;
   }
 
   .skup-card h2 {
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
   }
 
   .skup-card p {
@@ -174,7 +186,7 @@ const skupSchema = {
   .skup-form-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 3rem;
+    gap: 2.5rem;
     align-items: start;
   }
 
@@ -203,6 +215,7 @@ const skupSchema = {
     padding: 1.35rem 1.5rem;
     background-color: var(--bg-dark);
     color: var(--ink-on-dark);
+    border-radius: var(--radius-sm);
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -228,9 +241,11 @@ const skupSchema = {
   }
 
   .skup-form-box {
-    padding: clamp(1.75rem, 3.5vw, 2.5rem);
-    background-color: var(--bg-light-elevated);
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    background-color: #ffffff;
     border: 1px solid var(--border-light);
     border-top: 3px solid var(--brick);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-subtle);
   }
 </style>

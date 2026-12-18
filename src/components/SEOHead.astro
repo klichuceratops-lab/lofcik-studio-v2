@@ -28,8 +28,8 @@ const {
 } = Astro.props;
 
 const fullTitle = title
-  ? `${title} | ${SITE_CONFIG.name} Tarnowskie Góry`
-  : `${SITE_CONFIG.name} Tarnowskie Góry — Mieszkania bez pośredników (0% prowizji)`;
+  ? `${title} | ${SITE_CONFIG.name}`
+  : `${SITE_CONFIG.name} — Mieszkania bez pośredników | Tarnowskie Góry, Bytom, Radzionków, Piekary`;
 
 const canonicalURL = canonical || new URL(Astro.url.pathname, SITE_CONFIG.url).toString();
 const resolvedOgImage = withBase(ogImage);
@@ -69,11 +69,18 @@ const localBusinessSchema = {
     longitude: SITE_CONFIG.company.geo.longitude,
   },
   areaServed: [
-    { '@type': 'City', name: 'Tarnowskie Góry' },
+    ...SITE_CONFIG.serviceAreas.cities.map((c) => ({
+      '@type': 'City',
+      name: c,
+    })),
     { '@type': 'AdministrativeArea', name: 'Powiat tarnogórski' },
     ...SITE_CONFIG.serviceAreas.districts.map((d) => ({
       '@type': 'Place',
       name: `${d}, Tarnowskie Góry`,
+    })),
+    ...SITE_CONFIG.serviceAreas.bytomDistricts.map((d) => ({
+      '@type': 'Place',
+      name: `${d}, Bytom`,
     })),
     ...SITE_CONFIG.serviceAreas.nearbyTowns.map((t) => ({
       '@type': 'City',

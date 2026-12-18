@@ -2,10 +2,12 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertyCard from '../components/PropertyCard.astro';
+import BuyerSellerCalculator from '../components/BuyerSellerCalculator.astro';
+import RegionCoverageMap from '../components/RegionCoverageMap.astro';
 import BeforeAfterSlider from '../components/BeforeAfterSlider.astro';
+import TransactionGuide from '../components/TransactionGuide.astro';
 import BuyoutBanner from '../components/BuyoutBanner.astro';
 import { SITE_CONFIG } from '../config/site';
-import { DISTRICTS_SEO } from '../data/districts';
 import { withBase } from '../utils/paths';
 
 const allProperties = (await getCollection('mieszkania')).sort(
@@ -16,7 +18,7 @@ const activeProperties = allProperties.filter(
   (p) => p.data.status === 'dostepne' || p.data.status === 'w-przygotowaniu'
 );
 
-// Na stronie głównej pokazujemy kompaktowo top 3 aktualne oferty; pełny katalog z filtrami i sortowaniem jest na /mieszkania
+// Top 3 na stronie głównej: Śródmieście TG, Bytom Miechowice, Osada Jana TG
 const featuredThree = activeProperties.slice(0, 3);
 
 const faqSchema = {
@@ -32,7 +34,7 @@ const faqSchema = {
 const itemListSchema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
-  name: 'Mieszkania na sprzedaż w Tarnowskich Górach — Lofcik Studio',
+  name: 'Mieszkania na sprzedaż — Tarnowskie Góry, Bytom (Miechowice, Stroszek), okolice',
   itemListElement: allProperties.map((prop, index) => ({
     '@type': 'ListItem',
     position: index + 1,
@@ -43,34 +45,36 @@ const itemListSchema = {
 ---
 
 <BaseLayout
-  title="Mieszkania na sprzedaż Tarnowskie Góry — Bez pośredników (0% prowizji)"
-  description="Lofcik Studio Tarnowskie Góry: bezpośrednia sprzedaż mieszkań bez prowizji (0%) oraz szybki, spokojny zakup lokali na własny rachunek."
+  title="Mieszkania bez pośredników (0%) — Tarnowskie Góry, Bytom Miechowice, Stroszek"
+  description="Lofcik Studio: bezpośrednia sprzedaż mieszkań bez prowizji (0%) oraz spokojny skup lokali w każdym stanie. Tarnowskie Góry, Bytom (Miechowice, Stroszek, Sucha Góra), Radzionków, Piekary Śląskie."
   preloadImage="/images/hero-loft.webp"
   customSchema={[faqSchema, itemListSchema]}
 >
-  <!-- 1. CRISP, AIRY MODERN HERO -->
+  <!-- 1. CRISP, ANIMATED MODERN HERO -->
   <section class="hero surface-light-alt">
     <div class="container hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow">Tarnowskie Góry i okolice</span>
-        <h1 class="hero-title">
+        <span class="eyebrow hero-anim hero-anim-1">
+          Tarnowskie Góry &middot; Bytom (Miechowice, Stroszek) &middot; okolice
+        </span>
+        <h1 class="hero-title hero-anim hero-anim-2">
           Mieszkania na sprzedaż.<br />
           <span class="accent-italic">Bez pośredników.</span>
         </h1>
-        <p class="hero-lead">
-          Kupujesz bezpośrednio od właściciela — <strong>0% prowizji</strong> i czysta księga wieczysta. A jeśli chcesz sprzedać swoje mieszkanie, odkupimy je szybko i bez agencji.
+        <p class="hero-lead hero-anim hero-anim-3">
+          Kupujesz bezpośrednio od właściciela — <strong>0% prowizji</strong> i czysta księga wieczysta. Chcesz sprzedać swoje mieszkanie? Odkupimy je spokojnie i bez agencji w całym regionie.
         </p>
 
-        <div class="hero-actions">
+        <div class="hero-actions hero-anim hero-anim-4">
           <a href={withBase('/mieszkania')} class="btn btn-primary">
-            Przeglądaj oferty ({activeProperties.length}) &rarr;
+            Dostępne oferty ({activeProperties.length}) &rarr;
           </a>
           <a href={withBase('/skup-mieszkan')} class="btn btn-outline-light">
             Sprzedaj nam mieszkanie
           </a>
         </div>
 
-        <dl class="hero-facts num">
+        <dl class="hero-facts num hero-anim hero-anim-4">
           <div>
             <dt>Prowizja</dt>
             <dd>0% dla kupującego</dd>
@@ -80,13 +84,13 @@ const itemListSchema = {
             <dd>Czysta księga wieczysta</dd>
           </div>
           <div>
-            <dt>Zakup lokalu</dt>
-            <dd>Bezpośrednio, w każdym stanie</dd>
+            <dt>Zasięg</dt>
+            <dd>TG, Bytom, Radzionków, Piekary</dd>
           </div>
         </dl>
       </div>
 
-      <figure class="hero-visual">
+      <figure class="hero-visual hero-anim hero-anim-3">
         <a href={withBase('/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze')} class="hero-photo-link">
           <img
             src={withBase('/images/hero-loft.webp')}
@@ -109,20 +113,20 @@ const itemListSchema = {
     </div>
   </section>
 
-  <!-- 2. COMPACT 3-CARD FEATURED OFFERS -->
+  <!-- 2. COMPACT 3-CARD FEATURED OFFERS (TG + BYTOM MIECHOWICE) -->
   <section id="oferty" class="section surface-light reveal">
     <div class="container">
       <div class="section-head-row">
         <div>
           <span class="eyebrow">Wybrane oferty</span>
-          <h2 class="section-title">Aktualne mieszkania w Tarnowskich Górach</h2>
+          <h2 class="section-title">Aktualne mieszkania w regionie</h2>
         </div>
         <a href={withBase('/mieszkania')} class="btn btn-outline-light btn-sm">
           Pełny katalog ({allProperties.length}) &rarr;
         </a>
       </div>
 
-      <div class="featured-grid">
+      <div class="featured-grid reveal-stagger">
         {featuredThree.map((property) => (
           <PropertyCard property={property} />
         ))}
@@ -130,106 +134,63 @@ const itemListSchema = {
 
       <div class="catalog-more-bar">
         <p>
-          Szukasz konkretnej ceny, metrażu, dzielnicy albo stanu lokalu?
+          Szukasz konkretnego miasta (np. Bytom Miechowice, Stroszek), budżetu lub metrażu?
         </p>
         <a href={withBase('/mieszkania')} class="btn btn-dark">
-          Otwórz pełny katalog z filtrami i sortowaniem &rarr;
+          Otwórz pełny katalog z filtrami &rarr;
         </a>
       </div>
     </div>
   </section>
 
-  <!-- 3. TWO CLEAR PATHS (BUY / SELL) -->
-  <section class="section surface-light-alt paths-section reveal">
+  <!-- 3. INTERACTIVE BUYER / SELLER SAVINGS CALCULATOR -->
+  <section id="kalkulator" class="section surface-light calc-wrap-section">
     <div class="container">
-      <div class="paths-grid">
-        <article class="path-card">
-          <span class="eyebrow">Dla kupujących</span>
-          <h2>Kupujesz bezpośrednio od właściciela</h2>
-          <p>
-            W naszej ofercie znajdziesz zarówno mieszkania po remoncie gotowe do wejścia, jak i lokale pod własne wykończenie czy do remontu — zależnie od tego, co aktualnie mamy w sprzedaży.
-          </p>
-          <ul class="path-list">
-            <li>0% prowizji pośrednika — oszczędzasz 10–18 tys. zł</li>
-            <li>Sprawdzony stan prawny i dokumenty gotowe pod kredyt</li>
-            <li>Jasny opis stanu każdego lokalu bez ukrytych haczyków</li>
-          </ul>
-          <a href={withBase('/mieszkania')} class="path-link">Zobacz dostępne mieszkania &rarr;</a>
-        </article>
-
-        <article class="path-card">
-          <span class="eyebrow">Dla sprzedających</span>
-          <h2>Sprzedajesz lokal szybko i bez stresu</h2>
-          <p>
-            Kupujemy mieszkania w Tarnowskich Górach i okolicy na własny rachunek — w dowolnym stanie, żeby je wyremontować lub przekazać dalej. Oszczędzasz czas, nerwy i prowizje.
-          </p>
-          <ul class="path-list">
-            <li>Kupujemy mieszkania do remontu, po spadku i stojące puste</li>
-            <li>Jedno spotkanie zamiast dziesiątek obcych osób w domu</li>
-            <li>Konkretna oferta cenowa i termin notariusza dopasowany do Ciebie</li>
-          </ul>
-          <a href={withBase('/skup-mieszkan')} class="path-link">Wyceń swoje mieszkanie &rarr;</a>
-        </article>
-      </div>
+      <BuyerSellerCalculator defaultMode="buy" idPrefix="home-calc" />
     </div>
   </section>
 
-  <!-- 4. COMPACT BEFORE / AFTER PROOF -->
+  <!-- 4. INTERACTIVE REGIONAL COVERAGE MAP -->
+  <RegionCoverageMap />
+
+  <!-- 5. BEFORE / AFTER SLIDER -->
   <BeforeAfterSlider />
 
-  <!-- 5. ONE HIGH-CONTRAST DARK BUYOUT CARD -->
+  <!-- 6. TRANSACTION GUIDE + INTERACTIVE 5-DOC CHECKLIST -->
+  <TransactionGuide />
+
+  <!-- 7. HIGH-CONTRAST DARK BUYOUT CARD -->
   <BuyoutBanner />
 
-  <!-- 6. COMPACT LOCAL SEO DISTRICTS + SHORT FAQ -->
-  <section id="dzielnice" class="section surface-light-alt districts-section reveal">
-    <div class="container">
-      <div class="dist-strip-wrap">
-        <div>
-          <span class="eyebrow">Lokalny rynek</span>
-          <h2 class="section-title">Dzielnice Tarnowskich Gór</h2>
-          <p class="section-sub">
-            Wybierz dzielnicę, aby zobaczyć aktualne oferty i lokalny przewodnik.
-          </p>
-        </div>
-
-        <div class="dist-chips">
-          {DISTRICTS_SEO.map((d) => (
-            <a href={withBase(`/dzielnice/${d.slug}`)} class="dist-chip">
-              <span>{d.name}</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          ))}
-        </div>
+  <!-- 8. CONCISE FAQ -->
+  <section id="faq" class="section surface-light-alt faq-section reveal">
+    <div class="container faq-wrap">
+      <div class="faq-head">
+        <span class="eyebrow">FAQ</span>
+        <h2 class="section-title">Najczęstsze pytania</h2>
+        <p class="section-sub">
+          Krótko i konkretnie o zakupie bez prowizji, sprzedaży i naszym obszarze działania.
+        </p>
       </div>
 
-      <hr class="soft-hr" />
-
-      <div id="faq" class="faq-wrap">
-        <div class="faq-head">
-          <span class="eyebrow">FAQ</span>
-          <h2 class="section-title">Najczęstsze pytania</h2>
-        </div>
-
-        <div class="faq-list">
-          {SITE_CONFIG.faqs.map((faq, idx) => (
-            <details class="faq-item" open={idx === 0}>
-              <summary class="faq-q">
-                <span>{faq.question}</span>
-                <span class="faq-plus" aria-hidden="true">+</span>
-              </summary>
-              <div class="faq-a">
-                <p>{faq.answer}</p>
-              </div>
-            </details>
-          ))}
-        </div>
+      <div class="faq-list">
+        {SITE_CONFIG.faqs.map((faq, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary class="faq-q">
+              <span>{faq.question}</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">
+              <p>{faq.answer}</p>
+            </div>
+          </details>
+        ))}
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  /* Hero */
   .hero {
     padding-top: clamp(2.5rem, 5vw, 4.25rem);
     padding-bottom: clamp(3rem, 5.5vw, 4.75rem);
@@ -287,6 +248,15 @@ const itemListSchema = {
     gap: 1rem;
   }
 
+  @media (max-width: 520px) {
+    .hero-facts {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hero-facts > div:last-child {
+      grid-column: span 2;
+    }
+  }
+
   .hero-facts dt {
     font-size: 0.72rem;
     color: var(--ink-on-light-muted);
@@ -339,6 +309,11 @@ const itemListSchema = {
     justify-content: space-between;
     gap: 1rem;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+    transition: transform var(--dur-base) var(--ease-architectural);
+  }
+
+  .hero-photo-link:hover .hero-floating-card {
+    transform: translateY(-3px);
   }
 
   .hero-floating-card strong {
@@ -360,7 +335,6 @@ const itemListSchema = {
     white-space: nowrap;
   }
 
-  /* Featured 3-up grid */
   .section-head-row {
     display: flex;
     flex-direction: column;
@@ -384,7 +358,7 @@ const itemListSchema = {
   .section-sub {
     color: var(--ink-on-light-muted);
     font-size: var(--text-sm);
-    margin-top: 0.35rem;
+    margin-top: 0.45rem;
   }
 
   .featured-grid {
@@ -430,127 +404,13 @@ const itemListSchema = {
     color: var(--ink-on-light-muted);
   }
 
-  /* Two clear paths */
-  .paths-section {
+  .calc-wrap-section {
+    padding-top: 0;
+  }
+
+  /* FAQ */
+  .faq-section {
     border-top: 1px solid var(--border-light);
-  }
-
-  .paths-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  @media (min-width: 860px) {
-    .paths-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .path-card {
-    padding: clamp(1.75rem, 3.5vw, 2.4rem);
-    background-color: var(--bg-light);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-md);
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-  }
-
-  .path-card h2 {
-    font-size: var(--text-xl);
-  }
-
-  .path-card p {
-    font-size: var(--text-sm);
-    color: var(--ink-on-light-muted);
-  }
-
-  .path-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    padding-top: 0.5rem;
-    font-size: var(--text-sm);
-    color: var(--ink-on-light);
-  }
-
-  .path-list li {
-    padding-left: 1.2rem;
-    position: relative;
-  }
-
-  .path-list li::before {
-    content: '•';
-    position: absolute;
-    left: 0;
-    color: var(--brick);
-    font-weight: 700;
-  }
-
-  .path-link {
-    margin-top: auto;
-    padding-top: 0.75rem;
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--brick-deep);
-  }
-
-  .path-link:hover {
-    text-decoration: underline;
-  }
-
-  /* Districts + FAQ */
-  .districts-section {
-    border-top: 1px solid var(--border-light);
-  }
-
-  .dist-strip-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  @media (min-width: 960px) {
-    .dist-strip-wrap {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  .dist-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    max-width: 38rem;
-  }
-
-  .dist-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.65rem 1.1rem;
-    background: var(--bg-light);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-pill);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--ink-on-light);
-    transition: all var(--dur-fast) ease;
-  }
-
-  .dist-chip:hover {
-    border-color: var(--brick);
-    color: var(--brick-deep);
-    background: #ffffff;
-  }
-
-  .soft-hr {
-    border: 0;
-    border-top: 1px solid var(--border-light);
-    margin-block: clamp(3rem, 5vw, 4.25rem);
   }
 
   .faq-wrap {

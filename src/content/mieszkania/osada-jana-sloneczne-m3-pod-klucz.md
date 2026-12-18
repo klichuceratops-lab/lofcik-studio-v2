@@ -4,7 +4,7 @@ subtitle: "Funkcjonalne 3 pokoje po generalnym remoncie, w pełni umeblowane i g
 status: "dostepne"
 finishStandard: "pod-klucz"
 featured: true
-order: 1
+order: 3
 city: "Tarnowskie Góry"
 district: "Osada Jana"
 streetHint: "rejon ul. Słoneczników / Kopernika"

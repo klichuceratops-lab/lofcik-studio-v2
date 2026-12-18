@@ -12,7 +12,7 @@ const breadcrumbs = [
 
 <BaseLayout
   title="Kontakt — Umów prezentację mieszkania lub wycenę"
-  description="Kontakt z Lofcik Studio Grzegorz Kuciczek w Tarnowskich Górach (ul. Leopolda Staffa 7b, NIP 6272280821). Umów oględziny mieszkania lub zgłoś lokal do bezpośredniego odkupu."
+  description="Kontakt z Lofcik Studio Grzegorz Kuciczek (Tarnowskie Góry, Bytom Miechowice / Stroszek, Radzionków, Piekary Śląskie). Umów oględziny lub zgłoś lokal do bezpośredniego zakupu."
   breadcrumbs={breadcrumbs}
 >
   <section class="section surface-light-alt contact-hero">
@@ -25,7 +25,7 @@ const breadcrumbs = [
       <span class="eyebrow">Rozmawiasz bezpośrednio z właścicielem</span>
       <h1 class="contact-h1">Skontaktuj się z Lofcik Studio</h1>
       <p class="contact-lead">
-        Chcesz obejrzeć jedno z naszych mieszkań albo sprzedać swój lokal bezpośrednio bez pośredników? Zadzwoń lub napisz.
+        Chcesz obejrzeć jedno z naszych mieszkań albo sprzedać swój lokal (Tarnowskie Góry, Bytom Miechowice / Stroszek, Radzionków, Piekary Śląskie)? Zadzwoń lub napisz.
       </p>
     </div>
   </section>
@@ -83,13 +83,13 @@ const breadcrumbs = [
   .contact-lead {
     margin-top: 0.75rem;
     color: var(--ink-on-light-muted);
-    max-width: 56ch;
+    max-width: 58ch;
   }
 
   .contact-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2.5rem;
+    gap: 2.25rem;
     align-items: start;
   }
 
@@ -102,21 +102,24 @@ const breadcrumbs = [
   .contact-info {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.15rem;
   }
 
   .contact-card {
-    padding: 1.5rem;
-    background-color: var(--bg-light-elevated);
+    padding: 1.4rem 1.5rem;
+    background-color: #ffffff;
     border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-subtle);
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    transition: border-color var(--dur-fast) ease;
+    transition: border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
   }
 
   .contact-card:hover {
     border-color: var(--brick);
+    transform: translateY(-2px);
   }
 
   .contact-card span {
@@ -140,7 +143,8 @@ const breadcrumbs = [
   }
 
   .contact-ceidg {
-    padding: 1.75rem;
+    padding: 1.65rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-dark);
   }
 
@@ -156,10 +160,12 @@ const breadcrumbs = [
   }
 
   .contact-form-panel {
-    padding: clamp(1.75rem, 3.5vw, 2.5rem);
-    background-color: var(--bg-light-elevated);
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    background-color: #ffffff;
     border: 1px solid var(--border-light);
     border-top: 3px solid var(--brick);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-subtle);
   }
 
   .contact-form-panel h2 {

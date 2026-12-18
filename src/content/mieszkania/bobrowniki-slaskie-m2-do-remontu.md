@@ -4,7 +4,7 @@ subtitle: "Lokal w stanie wyjściowym z czystą księgą wieczystą — niska ce
 status: "dostepne"
 finishStandard: "do-remontu"
 featured: false
-order: 5
+order: 6
 city: "Tarnowskie Góry"
 district: "Bobrowniki Śląskie"
 streetHint: "rejon ul. Korczaka / Radzionkowskiej"
@@ -24,8 +24,8 @@ gallery:
     alt: "Mieszkanie w stanie wyjściowym do własnego remontu — Bobrowniki Śląskie"
     room: "Pokój dzienny (stan wyjściowy)"
   - url: "/images/stare-tarnowice-shell.webp"
-    alt: "Przykładowy etap po pracach instalacyjnych i gładziach"
-    room: "Opcja zlecenia nam etapu instalacyjnego"
+    alt: "Widok poglądowy mieszkania w podobnym metrażu"
+    room: "Przestrzeń do własnej aranżacji"
 roomBreakdown:
   - name: "Pokój dzienny z balkonem"
     area: 17.8
@@ -40,8 +40,8 @@ roomBreakdown:
 highlights:
   - "0% prowizji — kupujesz bezpośrednio od właściciela"
   - "Atrakcyjna cena wejścia: 5 928 zł/m²"
-  - "Lokal opróżniony ze starych mebli — gotowy do wejścia ekipy"
-  - "Opcjonalnie możemy przygotować kosztorys i wyremontować lokal dla Ciebie"
+  - "Lokal opróżniony ze starych mebli — gotowy do wejścia własnej ekipy"
+  - "Czysta księga wieczysta i szybkie wydanie kluczy po notariuszu"
 renovationScope:
   - "Zweryfikowana Księga Wieczysta bez zadłużeń i służebności"
   - "Mieszkanie opróżnione ze starych mebli i zbędnego wyposażenia"
@@ -64,6 +64,6 @@ nearbyPlaces:
 
 ### Uczciwa baza pod Twój projekt w niskiej cenie wejścia
 
-Oferujemy **2-pokojowe mieszkanie o powierzchni 42,0 m²** w spokojnej części **Bobrownik Śląskich (Tarnowskie Góry)**. Lokal jest w stanie wyjściowym do remontu — płacisz wyłącznie za metry i świetną lokalizację, bez dopłacania za czyjś gust.
+Oferujemy **2-pokojowe mieszkanie o powierzchni 42,0 m²** w spokojnej części **Bobrownik Śląskich (Tarnowskie Góry)** — tuż przy granicy z Bytomiem (Sucha Góra, Stroszek) i Radzionkowem. Lokal jest w stanie wyjściowym do remontu, dzięki czemu płacisz wyłącznie za metry i lokalizację, bez dopłacania za czyjś gust.
 
-Jeśli spodoba Ci się ten układ, ale nie chcesz samodzielnie szukać wykonawców — możemy przygotować jasny kosztorys i przeprowadzić remont pod Twoje wytyczne.
+Pełna własność, czysta księga wieczysta i komplet dokumentów gotowy zarówno do zakupu gotówkowego, jak i na kredyt hipoteczny.

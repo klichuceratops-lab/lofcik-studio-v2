@@ -1,4 +1,6 @@
 ---
+import { formatNumberPL } from '../utils/format';
+
 export interface Props {
   price: number;
   title: string;
@@ -6,7 +8,7 @@ export interface Props {
 
 const { price, title } = Astro.props;
 const commissionSaving = Math.round((price * 0.03) / 100) * 100;
-const fmt = (n: number) => new Intl.NumberFormat('pl-PL').format(n);
+const fmt = (n: number) => formatNumberPL(n);
 ---
 
 <section class="calc-box" aria-labelledby="calc-heading">
@@ -60,7 +62,7 @@ const fmt = (n: number) => new Intl.NumberFormat('pl-PL').format(n);
         <span style="color: var(--brass); font-weight: 700;">0 zł (kupujesz bezpośrednio)</span>
       </div>
       <p class="calc-disclaimer">
-        Wyliczenie poglądowe dla lokalu „{title}”. Współpracujemy z lokalnym doradcą kredytowym w Tarnowskich Górach — bezpłatnie sprawdzisz realną zdolność.
+        Wyliczenie poglądowe dla lokalu „{title}”. Współpracujemy z lokalnym doradcą kredytowym w Tarnowskich Górach, Bytomiu i okolicy — bezpłatnie sprawdzisz realną zdolność.
       </p>
     </div>
   </div>
@@ -76,7 +78,7 @@ const fmt = (n: number) => new Intl.NumberFormat('pl-PL').format(n);
   const monthlyEl = document.getElementById('calc-monthly');
   const loanEl = document.getElementById('calc-loan');
 
-  const fmt = (n) => new Intl.NumberFormat('pl-PL').format(Math.round(n));
+  const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
 
   function updateCalc() {
     const downPct = Number(downInput?.value || 20);
@@ -111,8 +113,9 @@ const fmt = (n: number) => new Intl.NumberFormat('pl-PL').format(n);
     background-color: var(--bg-dark);
     color: var(--ink-on-dark);
     padding: clamp(1.75rem, 3.5vw, 2.5rem);
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-dark);
+    box-shadow: var(--shadow-subtle);
   }
 
   .calc-top {

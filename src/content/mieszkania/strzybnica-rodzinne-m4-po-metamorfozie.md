@@ -4,7 +4,7 @@ subtitle: "Przestronne 4 pokoje blisko lasu, kuchnia na wymiar i pełne wyposaż
 status: "sprzedane"
 finishStandard: "pod-klucz"
 featured: false
-order: 6
+order: 8
 city: "Tarnowskie Góry"
 district: "Strzybnica"
 streetHint: "rejon ul. Zagórskiej / Kościelnej"

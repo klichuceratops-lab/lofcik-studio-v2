@@ -1,0 +1,536 @@
+---
+import { withBase } from '../utils/paths';
+
+const contactUrl = withBase('/kontakt');
+---
+
+<div id="compare-bar" class="compare-bar" data-contact-url={contactUrl} hidden>
+  <div class="compare-bar-inner">
+    <div class="compare-bar-info">
+      <strong class="num" id="compare-bar-title">Zapisane: 0/3</strong>
+      <div class="compare-bar-thumbs" id="compare-bar-thumbs" aria-hidden="true"></div>
+    </div>
+    <div class="compare-bar-actions">
+      <button type="button" id="compare-clear-btn" class="compare-link-btn">Wyczyść</button>
+      <button type="button" id="compare-open-btn" class="btn btn-primary btn-sm">Porównaj</button>
+    </div>
+  </div>
+</div>
+
+<div
+  id="compare-modal"
+  class="cmp-modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cmp-modal-title"
+  hidden
+>
+  <div class="cmp-modal-sheet">
+    <div class="cmp-modal-head">
+      <div>
+        <span class="eyebrow">Schowek i porównanie</span>
+        <h2 id="cmp-modal-title">Zapisane mieszkania</h2>
+      </div>
+      <button type="button" id="compare-close-btn" class="cmp-close-btn" aria-label="Zamknij porównywarkę">
+        &times;
+      </button>
+    </div>
+
+    <div class="cmp-table-wrap" id="compare-table-wrap"></div>
+
+    <div class="cmp-modal-foot">
+      <button type="button" id="compare-modal-clear" class="btn btn-outline-light btn-sm">
+        Wyczyść schowek
+      </button>
+      <a id="compare-ask-link" href={contactUrl} class="btn btn-primary btn-sm">
+        Zapytaj o wybrane oferty &rarr;
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  export interface SavedOffer {
+    slug: string;
+    title: string;
+    city: string;
+    district: string;
+    price: number;
+    pricePerM2: number;
+    area: number;
+    rooms: number;
+    floor: string;
+    standard: string;
+    heating: string;
+    adminRent: string;
+    image: string;
+    url: string;
+  }
+
+  const STORAGE_KEY = 'lofcik_saved_v1';
+  const MAX_ITEMS = 3;
+  const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+
+  function readSaved(): SavedOffer[] {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeSaved(list: SavedOffer[]) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  let toastTimer: number | undefined;
+  let toastRemoveTimer: number | undefined;
+
+  function showToast(msg: string) {
+    const region = document.getElementById('toast-region');
+    if (!region) return;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    if (toastRemoveTimer) window.clearTimeout(toastRemoveTimer);
+    region.innerHTML = '';
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    region.appendChild(t);
+    requestAnimationFrame(() => t.classList.add('is-show'));
+    toastTimer = window.setTimeout(() => {
+      t.classList.remove('is-show');
+      toastRemoveTimer = window.setTimeout(() => t.remove(), 260);
+    }, 2400);
+  }
+
+  (window as unknown as { lofcikToast?: (m: string) => void }).lofcikToast = showToast;
+
+  const bar = document.getElementById('compare-bar');
+  const titleEl = document.getElementById('compare-bar-title');
+  const thumbsEl = document.getElementById('compare-bar-thumbs');
+  const clearBtn = document.getElementById('compare-clear-btn');
+  const openBtn = document.getElementById('compare-open-btn');
+  const modal = document.getElementById('compare-modal');
+  const closeBtn = document.getElementById('compare-close-btn');
+  const modalClear = document.getElementById('compare-modal-clear');
+  const tableWrap = document.getElementById('compare-table-wrap');
+  const askLink = document.getElementById('compare-ask-link') as HTMLAnchorElement | null;
+  const contactUrl = bar?.dataset.contactUrl || '/kontakt';
+
+  function syncButtons(saved: SavedOffer[]) {
+    const slugs = new Set(saved.map((i) => i.slug));
+    document.querySelectorAll<HTMLButtonElement>('.save-offer-btn').forEach((btn) => {
+      const slug = btn.dataset.offerSlug || '';
+      const isSaved = slugs.has(slug);
+      btn.classList.toggle('is-saved', isSaved);
+      btn.setAttribute('aria-pressed', String(isSaved));
+      const label = btn.querySelector('.save-label');
+      if (label) label.textContent = isSaved ? 'Zapisane' : 'Zapisz';
+      btn.setAttribute(
+        'aria-label',
+        isSaved ? 'Usuń ofertę ze schowka' : 'Zapisz ofertę do porównania'
+      );
+    });
+
+    const headerBtn = document.getElementById('header-saved-btn');
+    const headerCount = document.getElementById('header-saved-count');
+    if (headerBtn) headerBtn.hidden = saved.length === 0;
+    if (headerCount) headerCount.textContent = String(saved.length);
+  }
+
+  function renderBar(saved: SavedOffer[]) {
+    if (!bar) return;
+    bar.hidden = saved.length === 0;
+    document.body.classList.toggle('has-compare-bar', saved.length > 0);
+    if (titleEl) {
+      titleEl.textContent = `Zapisane: ${saved.length}/${MAX_ITEMS}`;
+    }
+    if (thumbsEl) {
+      thumbsEl.innerHTML = saved
+        .map((i) => `<img src="${i.image}" alt="" width="36" height="36" />`)
+        .join('');
+    }
+    if (openBtn) {
+      openBtn.textContent = saved.length >= 2 ? `Porównaj (${saved.length})` : `Schowek (${saved.length})`;
+    }
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderModal() {
+    const saved = readSaved();
+    if (!tableWrap) return;
+
+    if (saved.length === 0) {
+      tableWrap.innerHTML = `<p style="padding: 1.5rem 0; color: var(--ink-on-light-muted);">Brak zapisanych ofert. Kliknij ikonę zakładki na karcie mieszkania, aby porównać do 3 lokali obok siebie.</p>`;
+      if (askLink) askLink.href = contactUrl;
+      return;
+    }
+
+    const rows: Array<{ label: string; fn: (o: SavedOffer) => string }> = [
+      { label: 'Lokalizacja', fn: (o) => `${escapeHtml(o.city)} · ${escapeHtml(o.district)}` },
+      { label: 'Cena całkowita', fn: (o) => `<strong>${fmt(o.price)} zł</strong>` },
+      { label: 'Cena za m²', fn: (o) => `${fmt(o.pricePerM2)} zł/m²` },
+      { label: 'Metraż', fn: (o) => `${String(o.area).replace('.', ',')} m²` },
+      { label: 'Pokoje', fn: (o) => `${o.rooms} pok.` },
+      { label: 'Piętro', fn: (o) => escapeHtml(o.floor) },
+      { label: 'Stan', fn: (o) => escapeHtml(o.standard) },
+      { label: 'Ogrzewanie', fn: (o) => escapeHtml(o.heating) },
+      { label: 'Czynsz adm.', fn: (o) => escapeHtml(o.adminRent) },
+      { label: 'Prowizja', fn: () => `<span style="color: var(--sage); font-weight: 700;">0%</span>` },
+    ];
+
+    const thead = `
+      <thead>
+        <tr>
+          <th>Parametr</th>
+          ${saved
+            .map(
+              (o) => `
+            <th>
+              <a href="${o.url}" class="cmp-col-head">
+                <img src="${o.image}" alt="${escapeHtml(o.title)}" width="160" height="100" />
+                <span>${escapeHtml(o.title)}</span>
+              </a>
+              <button type="button" class="cmp-remove-btn" data-remove-slug="${escapeHtml(o.slug)}">Usuń</button>
+            </th>`
+            )
+            .join('')}
+        </tr>
+      </thead>
+    `;
+
+    const tbody = `
+      <tbody>
+        ${rows
+          .map(
+            (r) => `
+          <tr>
+            <th>${r.label}</th>
+            ${saved.map((o) => `<td class="num">${r.fn(o)}</td>`).join('')}
+          </tr>`
+          )
+          .join('')}
+      </tbody>
+    `;
+
+    tableWrap.innerHTML = `<table class="cmp-table">${thead}${tbody}</table>`;
+
+    tableWrap.querySelectorAll<HTMLButtonElement>('[data-remove-slug]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.removeSlug;
+        const next = readSaved().filter((i) => i.slug !== slug);
+        writeSaved(next);
+        syncAll();
+        renderModal();
+        if (next.length === 0) closeModal();
+      });
+    });
+
+    if (askLink) {
+      const names = saved.map((o) => `${o.district} (${o.city}, ${fmt(o.price)} zł)`).join('; ');
+      const qs = new URLSearchParams({
+        topic: 'Prezentacja mieszkania',
+        oferty: names,
+      });
+      askLink.href = `${contactUrl}?${qs.toString()}`;
+    }
+  }
+
+  function openModal() {
+    const region = document.getElementById('toast-region');
+    if (region) region.innerHTML = '';
+    renderModal();
+    if (modal) modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function syncAll() {
+    const saved = readSaved();
+    syncButtons(saved);
+    renderBar(saved);
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    const btn = target?.closest<HTMLButtonElement>('.save-offer-btn');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const raw = btn.dataset.offer;
+    if (!raw) return;
+
+    let offer: SavedOffer;
+    try {
+      offer = JSON.parse(raw);
+    } catch {
+      return;
+    }
+
+    const current = readSaved();
+    const exists = current.some((i) => i.slug === offer.slug);
+
+    if (exists) {
+      writeSaved(current.filter((i) => i.slug !== offer.slug));
+      showToast('Usunięto ze schowka');
+    } else {
+      if (current.length >= MAX_ITEMS) {
+        showToast(`Możesz porównać maksymalnie ${MAX_ITEMS} oferty naraz.`);
+        openModal();
+        return;
+      }
+      writeSaved([...current, offer]);
+      btn.classList.remove('just-saved');
+      void btn.offsetWidth;
+      btn.classList.add('just-saved');
+      showToast('Zapisano ofertę do porównania');
+    }
+    syncAll();
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    writeSaved([]);
+    syncAll();
+    showToast('Schowek wyczyszczony');
+  });
+
+  modalClear?.addEventListener('click', () => {
+    writeSaved([]);
+    syncAll();
+    closeModal();
+    showToast('Schowek wyczyszczony');
+  });
+
+  openBtn?.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  document.getElementById('header-saved-btn')?.addEventListener('click', openModal);
+
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
+  });
+
+  window.addEventListener('storage', syncAll);
+  syncAll();
+</script>
+
+<style>
+  .compare-bar {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 4.35rem;
+    z-index: 75;
+    max-width: 44rem;
+    margin-inline: auto;
+    background: var(--bg-dark);
+    color: var(--ink-on-dark);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.85rem;
+    box-shadow: var(--shadow-dark);
+    animation: panelFade 240ms var(--ease-architectural) both;
+  }
+
+  @media (min-width: 768px) {
+    .compare-bar {
+      bottom: 1.25rem;
+      padding: 0.75rem 1.15rem;
+    }
+  }
+
+  .compare-bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+  }
+
+  .compare-bar-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--text-xs);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .compare-bar-thumbs {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  @media (min-width: 520px) {
+    .compare-bar-thumbs {
+      display: flex;
+    }
+  }
+
+  :global(.compare-bar-thumbs img) {
+    width: 34px;
+    height: 26px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .compare-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .compare-link-btn {
+    background: transparent;
+    border: 0;
+    color: var(--ink-on-dark-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    padding: 0.25rem 0.4rem;
+  }
+
+  .compare-link-btn:hover {
+    color: #ffffff;
+  }
+
+  /* Modal */
+  .cmp-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 155;
+    background: rgba(17, 17, 16, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .cmp-modal-sheet {
+    width: 100%;
+    max-width: 62rem;
+    max-height: 90vh;
+    overflow: auto;
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: var(--shadow-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .cmp-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .cmp-modal-head h2 {
+    font-size: var(--text-2xl);
+    margin-top: 0.2rem;
+  }
+
+  .cmp-close-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-light);
+    background: var(--bg-light);
+    font-size: 1.4rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .cmp-table-wrap {
+    overflow-x: auto;
+  }
+
+  :global(.cmp-table) {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 34rem;
+    font-size: var(--text-sm);
+  }
+
+  :global(.cmp-table th),
+  :global(.cmp-table td) {
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid var(--border-light);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  :global(.cmp-table thead th) {
+    background: var(--bg-light);
+    font-weight: 600;
+  }
+
+  :global(.cmp-table tbody th) {
+    color: var(--ink-on-light-muted);
+    font-weight: 600;
+    width: 10rem;
+    white-space: nowrap;
+  }
+
+  :global(.cmp-col-head) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    color: var(--ink-on-light);
+    font-weight: 700;
+    font-size: var(--text-xs);
+    max-width: 13rem;
+  }
+
+  :global(.cmp-col-head img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  :global(.cmp-remove-btn) {
+    margin-top: 0.4rem;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-size: 0.72rem;
+    color: var(--brick-deep);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .cmp-modal-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+</style>

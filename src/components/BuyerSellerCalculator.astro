@@ -1,0 +1,708 @@
+---
+import { withBase } from '../utils/paths';
+
+export interface Props {
+  defaultMode?: 'buy' | 'sell';
+  idPrefix?: string;
+}
+
+const { defaultMode = 'buy', idPrefix = 'bs-calc' } = Astro.props;
+const catalogUrl = withBase('/mieszkania');
+const buyoutUrl = withBase('/skup-mieszkan');
+---
+
+<section
+  id={idPrefix}
+  class="bs-calc-section reveal"
+  data-default-mode={defaultMode}
+  data-catalog-url={catalogUrl}
+  data-buyout-url={buyoutUrl}
+  aria-labelledby={`${idPrefix}-title`}
+>
+  <div class="bs-calc-head">
+    <div>
+      <span class="eyebrow">Konkretne liczby zamiast obietnic</span>
+      <h2 id={`${idPrefix}-title`} class="bs-calc-title">
+        Sprawdź, ile realnie zostaje w Twojej kieszeni
+      </h2>
+    </div>
+
+    <div class="seg-tabs" role="tablist" aria-label="Tryb kalkulatora">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={defaultMode === 'buy' ? 'true' : 'false'}
+        class:list={['seg-tab', defaultMode === 'buy' && 'is-active']}
+        data-bs-tab="buy"
+      >
+        Kupuję mieszkanie
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={defaultMode === 'sell' ? 'true' : 'false'}
+        class:list={['seg-tab', defaultMode === 'sell' && 'is-active']}
+        data-bs-tab="sell"
+      >
+        Sprzedaję mieszkanie
+      </button>
+    </div>
+  </div>
+
+  <!-- TRYB: KUPUJĘ -->
+  <div class="bs-panel" data-bs-panel="buy" hidden={defaultMode !== 'buy'}>
+    <div class="bs-grid">
+      <div class="bs-controls">
+        <div class="bs-field">
+          <div class="bs-label-row">
+            <label for={`${idPrefix}-buy-price`}>Budżet / cena mieszkania</label>
+            <output class="num bs-val" data-out="buy-price">360 000 zł</output>
+          </div>
+          <input
+            id={`${idPrefix}-buy-price`}
+            type="range"
+            min="180000"
+            max="650000"
+            step="5000"
+            value="360000"
+            data-input="buy-price"
+          />
+          <div class="bs-presets" role="group" aria-label="Szybki wybór ceny">
+            <button type="button" class="bs-preset" data-preset-price="250000">250 tys.</button>
+            <button type="button" class="bs-preset" data-preset-price="320000">320 tys.</button>
+            <button type="button" class="bs-preset is-active" data-preset-price="360000">360 tys.</button>
+            <button type="button" class="bs-preset" data-preset-price="450000">450 tys.</button>
+            <button type="button" class="bs-preset" data-preset-price="520000">520 tys.</button>
+          </div>
+        </div>
+
+        <div class="bs-field">
+          <div class="bs-label-row">
+            <label for={`${idPrefix}-buy-comm`}>Typowa prowizja agencji w okolicy</label>
+            <output class="num bs-val" data-out="buy-comm">3,0%</output>
+          </div>
+          <input
+            id={`${idPrefix}-buy-comm`}
+            type="range"
+            min="2.0"
+            max="3.69"
+            step="0.1"
+            value="3.0"
+            data-input="buy-comm"
+          />
+        </div>
+
+        <label class="bs-toggle-row">
+          <input type="checkbox" checked data-input="buy-first-home" />
+          <div>
+            <strong>To moje pierwsze mieszkanie (zwolnienie z 2% PCC)</strong>
+            <span>Na rynku wtórnym przy pierwszym lokalu nie płacisz podatku od czynności cywilnoprawnych.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="bs-results num">
+        <div class="bs-highlight">
+          <span>Oszczędzasz na prowizji pośrednika</span>
+          <strong data-res="buy-saving">10 800 zł</strong>
+          <small>W Lofcik Studio kupujesz bezpośrednio — prowizja wynosi zawsze 0%.</small>
+        </div>
+
+        <dl class="bs-breakdown">
+          <div>
+            <dt>Podatek PCC</dt>
+            <dd data-res="buy-pcc">0 zł (zwolnienie)</dd>
+          </div>
+          <div>
+            <dt>Notariusz i wpis do KW (orient.)</dt>
+            <dd data-res="buy-notary">~3 200 zł</dd>
+          </div>
+          <div>
+            <dt>Szacowana rata kredytu*</dt>
+            <dd data-res="buy-monthly">2 073 zł / msc</dd>
+          </div>
+          <div class="bs-breakdown-total">
+            <dt>Razem opłaty około-zakupowe</dt>
+            <dd data-res="buy-total-fees">~3 200 zł</dd>
+          </div>
+        </dl>
+
+        <p class="bs-note">
+          *Założenia poglądowe raty: 20% wkładu własnego, 25 lat spłaty, oprocentowanie 7,2% w skali roku.
+        </p>
+
+        <a
+          href={withBase('/mieszkania?maxPrice=360000')}
+          class="btn btn-primary bs-cta"
+          data-res="buy-cta"
+        >
+          Zobacz mieszkania do 360 000 zł &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRYB: SPRZEDAJĘ -->
+  <div class="bs-panel" data-bs-panel="sell" hidden={defaultMode !== 'sell'}>
+    <div class="bs-grid">
+      <div class="bs-controls">
+        <div class="bs-field">
+          <div class="bs-label-row">
+            <label for={`${idPrefix}-sell-val`}>Szacowana wartość mieszkania</label>
+            <output class="num bs-val" data-out="sell-val">300 000 zł</output>
+          </div>
+          <input
+            id={`${idPrefix}-sell-val`}
+            type="range"
+            min="160000"
+            max="550000"
+            step="10000"
+            value="300000"
+            data-input="sell-val"
+          />
+        </div>
+
+        <div class="bs-field">
+          <label class="bs-label-plain" for={`${idPrefix}-sell-cond`}>Obecny stan mieszkania</label>
+          <select id={`${idPrefix}-sell-cond`} class="field-select" data-input="sell-cond">
+            <option value="Do generalnego remontu">Do generalnego remontu</option>
+            <option value="Do odświeżenia / starszy standard">Do odświeżenia / starszy standard</option>
+            <option value="Zadbane / gotowe do zamieszkania">Zadbane / gotowe do zamieszkania</option>
+            <option value="Mieszkanie ze spadku / ze starymi meblami">Ze spadku / ze starymi meblami</option>
+          </select>
+        </div>
+
+        <div class="bs-row-2">
+          <div class="bs-field">
+            <div class="bs-label-row">
+              <label for={`${idPrefix}-sell-rent`}>Miesięczny czynsz i opłaty</label>
+              <output class="num bs-val" data-out="sell-rent">650 zł</output>
+            </div>
+            <input
+              id={`${idPrefix}-sell-rent`}
+              type="range"
+              min="350"
+              max="1100"
+              step="50"
+              value="650"
+              data-input="sell-rent"
+            />
+          </div>
+
+          <div class="bs-field">
+            <div class="bs-label-row">
+              <label for={`${idPrefix}-sell-months`}>Czas sprzedaży na portalach</label>
+              <output class="num bs-val" data-out="sell-months">5 mies.</output>
+            </div>
+            <input
+              id={`${idPrefix}-sell-months`}
+              type="range"
+              min="2"
+              max="9"
+              step="1"
+              value="5"
+              data-input="sell-months"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="bs-results num">
+        <div class="bs-compare-cards">
+          <div class="bs-cmp-card bs-cmp-muted">
+            <span class="bs-cmp-kicker">Przez biuro / portale</span>
+            <strong data-res="sell-agency-cost">-12 250 zł</strong>
+            <ul>
+              <li>Prowizja (~3%): <span data-res="sell-comm">9 000 zł</span></li>
+              <li>Pusty czynsz (<span data-res="sell-months-label">5 mies.</span>): <span data-res="sell-rent-total">3 250 zł</span></li>
+              <li>Dziesiątki telefonów i prezentacji</li>
+            </ul>
+          </div>
+
+          <div class="bs-cmp-card bs-cmp-accent">
+            <span class="bs-cmp-kicker">Bezpośrednio do Lofcik Studio</span>
+            <strong>0 zł kosztów</strong>
+            <ul>
+              <li>Prowizja pośrednika: <strong>0 zł</strong></li>
+              <li>Czas oczekiwania: <strong>0 mies.</strong></li>
+              <li>1 spotkanie i termin u notariusza pod Ciebie</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="bs-note">
+          Konkretną kwotę proponujemy uczciwie po krótkich oględzinach — bez presji i bez wiążących umów przed decyzją.
+        </p>
+
+        <a
+          href={withBase('/skup-mieszkan?val=300000&cond=Do+generalnego+remontu#wycena')}
+          class="btn btn-primary bs-cta"
+          data-res="sell-cta"
+        >
+          Poproś o niezobowiązującą wycenę &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+
+  // Przybliżona maksymalna taksa notarialna wg rozporządzenia Ministra Sprawiedliwości + 23% VAT + opłaty sądowe (200 zł wpis KW + 100 zł odpisy)
+  function estimateNotary(price: number): number {
+    let fee = 1010 + Math.max(0, price - 60000) * 0.004;
+    if (price > 1000000) fee = 4770 + (price - 1000000) * 0.002;
+    return Math.round((fee * 1.23 + 300) / 50) * 50;
+  }
+
+  function estimateMonthly(price: number): number {
+    const loan = price * 0.8;
+    const r = 0.072 / 12;
+    const n = 25 * 12;
+    return (loan * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1);
+  }
+
+  document.querySelectorAll<HTMLElement>('.bs-calc-section').forEach((root) => {
+    const catalogUrl = root.dataset.catalogUrl || '/mieszkania';
+    const buyoutUrl = root.dataset.buyoutUrl || '/skup-mieszkan';
+
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-bs-tab]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-bs-panel]');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.dataset.bsTab;
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((panel) => {
+          const show = panel.dataset.bsPanel === mode;
+          panel.hidden = !show;
+          if (show) {
+            panel.classList.remove('panel-animate');
+            void panel.offsetWidth;
+            panel.classList.add('panel-animate');
+          }
+        });
+      });
+    });
+
+    // BUY controls
+    const buyPrice = root.querySelector<HTMLInputElement>('[data-input="buy-price"]');
+    const buyComm = root.querySelector<HTMLInputElement>('[data-input="buy-comm"]');
+    const buyFirst = root.querySelector<HTMLInputElement>('[data-input="buy-first-home"]');
+    const presets = root.querySelectorAll<HTMLButtonElement>('[data-preset-price]');
+
+    const setTxt = (sel: string, txt: string) => {
+      const el = root.querySelector(sel);
+      if (el) el.textContent = txt;
+    };
+
+    function updateBuy() {
+      const price = Number(buyPrice?.value || 360000);
+      const commPct = Number(buyComm?.value || 3.0);
+      const isFirst = Boolean(buyFirst?.checked);
+
+      const saving = Math.round((price * commPct) / 100);
+      const pcc = isFirst ? 0 : Math.round(price * 0.02);
+      const notary = estimateNotary(price);
+      const monthly = estimateMonthly(price);
+      const totalFees = pcc + notary;
+
+      setTxt('[data-out="buy-price"]', `${fmt(price)} zł`);
+      setTxt('[data-out="buy-comm"]', `${commPct.toFixed(1).replace('.', ',')}%`);
+      setTxt('[data-res="buy-saving"]', `${fmt(saving)} zł`);
+      setTxt('[data-res="buy-pcc"]', isFirst ? '0 zł (zwolnienie)' : `${fmt(pcc)} zł (2%)`);
+      setTxt('[data-res="buy-notary"]', `~${fmt(notary)} zł`);
+      setTxt('[data-res="buy-monthly"]', `${fmt(monthly)} zł / msc`);
+      setTxt('[data-res="buy-total-fees"]', `~${fmt(totalFees)} zł`);
+
+      const cta = root.querySelector<HTMLAnchorElement>('[data-res="buy-cta"]');
+      if (cta) {
+        cta.href = `${catalogUrl}?maxPrice=${price}`;
+        cta.textContent = `Zobacz mieszkania do ${fmt(price)} zł →`;
+      }
+
+      presets.forEach((p) => {
+        p.classList.toggle('is-active', Number(p.dataset.presetPrice) === price);
+      });
+    }
+
+    presets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (buyPrice && btn.dataset.presetPrice) {
+          buyPrice.value = btn.dataset.presetPrice;
+          updateBuy();
+        }
+      });
+    });
+
+    buyPrice?.addEventListener('input', updateBuy);
+    buyComm?.addEventListener('input', updateBuy);
+    buyFirst?.addEventListener('change', updateBuy);
+    updateBuy();
+
+    // SELL controls
+    const sellVal = root.querySelector<HTMLInputElement>('[data-input="sell-val"]');
+    const sellCond = root.querySelector<HTMLSelectElement>('[data-input="sell-cond"]');
+    const sellRent = root.querySelector<HTMLInputElement>('[data-input="sell-rent"]');
+    const sellMonths = root.querySelector<HTMLInputElement>('[data-input="sell-months"]');
+
+    function updateSell() {
+      const val = Number(sellVal?.value || 300000);
+      const cond = sellCond?.value || 'Do generalnego remontu';
+      const rent = Number(sellRent?.value || 650);
+      const months = Number(sellMonths?.value || 5);
+
+      const commCost = Math.round(val * 0.03);
+      const rentCost = rent * months;
+      const totalLost = commCost + rentCost;
+
+      setTxt('[data-out="sell-val"]', `${fmt(val)} zł`);
+      setTxt('[data-out="sell-rent"]', `${fmt(rent)} zł`);
+      setTxt('[data-out="sell-months"]', `${months} mies.`);
+      setTxt('[data-res="sell-agency-cost"]', `−${fmt(totalLost)} zł`);
+      setTxt('[data-res="sell-comm"]', `${fmt(commCost)} zł`);
+      setTxt('[data-res="sell-months-label"]', `${months} mies.`);
+      setTxt('[data-res="sell-rent-total"]', `${fmt(rentCost)} zł`);
+
+      const cta = root.querySelector<HTMLAnchorElement>('[data-res="sell-cta"]');
+      if (cta) {
+        const qs = new URLSearchParams({ val: String(val), cond });
+        cta.href = `${buyoutUrl}?${qs.toString()}#wycena`;
+      }
+    }
+
+    sellVal?.addEventListener('input', updateSell);
+    sellCond?.addEventListener('change', updateSell);
+    sellRent?.addEventListener('input', updateSell);
+    sellMonths?.addEventListener('input', updateSell);
+    updateSell();
+  });
+</script>
+
+<style>
+  .bs-calc-section {
+    background-color: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .bs-calc-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 1.75rem;
+  }
+
+  @media (min-width: 860px) {
+    .bs-calc-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .bs-calc-title {
+    font-size: var(--text-2xl);
+    margin-top: 0.35rem;
+  }
+
+  .bs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .bs-grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 2.5rem;
+    }
+  }
+
+  .bs-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .bs-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .bs-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+  }
+
+  .bs-label-plain {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+  }
+
+  .bs-val {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink-on-light);
+  }
+
+  .bs-controls input[type='range'] {
+    width: 100%;
+    accent-color: var(--brick);
+    cursor: pointer;
+    height: 6px;
+  }
+
+  .bs-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+  }
+
+  .bs-preset {
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-light);
+    background: var(--bg-light);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--ink-on-light-muted);
+    transition: all var(--dur-fast) ease;
+  }
+
+  .bs-preset:hover {
+    border-color: var(--border-light-strong);
+    color: var(--ink-on-light);
+  }
+
+  .bs-preset.is-active {
+    background: var(--ink-on-light);
+    border-color: var(--ink-on-light);
+    color: #ffffff;
+  }
+
+  .bs-toggle-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-light);
+    border: 1px solid var(--border-light);
+    cursor: pointer;
+  }
+
+  .bs-toggle-row input {
+    margin-top: 0.25rem;
+    accent-color: var(--brick);
+    width: 1.05rem;
+    height: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  .bs-toggle-row strong {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--ink-on-light);
+  }
+
+  .bs-toggle-row span {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    margin-top: 0.2rem;
+  }
+
+  .bs-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 560px) {
+    .bs-row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .bs-results {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: 1.35rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-light);
+    border: 1px solid var(--border-light);
+  }
+
+  .bs-highlight {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .bs-highlight span {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--brick-deep);
+  }
+
+  .bs-highlight strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.85rem, 3vw, 2.35rem);
+    color: var(--ink-on-light);
+    line-height: 1.08;
+  }
+
+  .bs-highlight small {
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+  }
+
+  .bs-breakdown {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: var(--text-sm);
+  }
+
+  .bs-breakdown div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .bs-breakdown dt {
+    color: var(--ink-on-light-muted);
+  }
+
+  .bs-breakdown dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink-on-light);
+    text-align: right;
+  }
+
+  .bs-breakdown-total {
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border-light);
+    font-weight: 700;
+  }
+
+  .bs-breakdown-total dt,
+  .bs-breakdown-total dd {
+    color: var(--ink-on-light);
+    font-weight: 700;
+  }
+
+  .bs-compare-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  @media (min-width: 560px) {
+    .bs-compare-cards {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .bs-cmp-card {
+    padding: 1.1rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .bs-cmp-muted {
+    background: #ffffff;
+  }
+
+  .bs-cmp-accent {
+    background: var(--bg-dark);
+    border-color: var(--bg-dark);
+    color: var(--ink-on-dark);
+  }
+
+  .bs-cmp-kicker {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-on-light-muted);
+  }
+
+  .bs-cmp-accent .bs-cmp-kicker {
+    color: var(--brass);
+  }
+
+  .bs-cmp-card strong {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    line-height: 1.1;
+  }
+
+  .bs-cmp-muted > strong {
+    color: var(--brick-deep);
+  }
+
+  .bs-cmp-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: var(--text-xs);
+    margin-top: 0.35rem;
+    color: var(--ink-on-light-muted);
+  }
+
+  .bs-cmp-accent ul {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .bs-cmp-accent ul strong {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: #ffffff;
+  }
+
+  .bs-cmp-card ul li span,
+  .bs-cmp-card ul li strong {
+    white-space: nowrap;
+  }
+
+  .bs-note {
+    font-size: 0.75rem;
+    color: var(--ink-on-light-muted);
+    line-height: 1.5;
+  }
+
+  .bs-cta {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+</style>

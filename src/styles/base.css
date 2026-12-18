@@ -132,19 +132,77 @@ ol {
   color: var(--brass);
 }
 
+/* Hero Staggered Entrance (instant legibility, subtle glide) */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0.92;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panelFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.28); }
+  72% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.hero-anim {
+  animation: heroFadeUp 620ms var(--ease-architectural) both;
+}
+.hero-anim-1 { animation-delay: 40ms; }
+.hero-anim-2 { animation-delay: 120ms; }
+.hero-anim-3 { animation-delay: 200ms; }
+.hero-anim-4 { animation-delay: 280ms; }
+
+.panel-animate {
+  animation: panelFade 300ms var(--ease-architectural) both;
+}
+
 /* Subtle reveal on scroll */
 .reveal {
   opacity: 1;
   transform: none;
   transition:
-    opacity 550ms var(--ease-architectural),
-    transform 550ms var(--ease-architectural);
+    opacity 560ms var(--ease-architectural),
+    transform 560ms var(--ease-architectural);
 }
 
 html.has-reveal .reveal:not(.is-visible) {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(18px);
 }
+
+/* Cascade children inside .reveal-stagger */
+.reveal-stagger > * {
+  transition:
+    opacity 520ms var(--ease-architectural),
+    transform 520ms var(--ease-architectural);
+}
+html.has-reveal .reveal-stagger:not(.is-visible) > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.reveal-stagger.is-visible > *:nth-child(2) { transition-delay: 75ms; }
+.reveal-stagger.is-visible > *:nth-child(3) { transition-delay: 150ms; }
+.reveal-stagger.is-visible > *:nth-child(4) { transition-delay: 210ms; }
+.reveal-stagger.is-visible > *:nth-child(5) { transition-delay: 260ms; }
+.reveal-stagger.is-visible > *:nth-child(6) { transition-delay: 300ms; }
 
 .container {
   width: 100%;
@@ -210,8 +268,14 @@ html.has-reveal .reveal:not(.is-visible) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
-  html.has-reveal .reveal:not(.is-visible) {
+  html.has-reveal .reveal:not(.is-visible),
+  html.has-reveal .reveal-stagger:not(.is-visible) > * {
     opacity: 1;
     transform: none;
+  }
+  .hero-anim {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

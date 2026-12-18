@@ -4,7 +4,7 @@ subtitle: "Trwa generalny remont pod klucz — zarezerwuj przed premierą i dopa
 status: "w-przygotowaniu"
 finishStandard: "pod-klucz"
 featured: true
-order: 4
+order: 7
 city: "Tarnowskie Góry"
 district: "Lasowice"
 streetHint: "rejon ul. Częstochowskiej / Leśnej"

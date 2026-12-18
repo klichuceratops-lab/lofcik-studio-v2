@@ -3,6 +3,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
 import SEOHead, { type Props as SEOProps } from '../components/SEOHead.astro';
+import CompareBar from '../components/CompareBar.astro';
 import { SITE_CONFIG } from '../config/site';
 import { DISTRICTS_SEO } from '../data/districts';
 import { withBase } from '../utils/paths';
@@ -25,7 +26,7 @@ const isActive = (prefix: string) => {
   <body>
     <a href="#main-content" class="sr-only skip-link">Przejdź do treści głównej</a>
 
-    <header class="site-header">
+    <header class="site-header" id="site-header">
       <div class="container header-inner">
         <a href={withBase('/')} class="brand-mark" aria-label="Lofcik Studio — Strona główna">
           <span class="brand-logo-box" aria-hidden="true">
@@ -37,7 +38,7 @@ const isActive = (prefix: string) => {
           </span>
           <span>
             <span class="brand-name">Lofcik <span>Studio</span></span>
-            <span class="brand-sub">Tarnowskie Góry</span>
+            <span class="brand-sub">TG &middot; Bytom &middot; okolice</span>
           </span>
         </a>
 
@@ -46,10 +47,13 @@ const isActive = (prefix: string) => {
             Oferty mieszkań
           </a>
           <a href={withBase('/skup-mieszkan')} class="nav-link" aria-current={isActive('/skup-mieszkan') ? 'page' : undefined}>
-            Sprzedaj nam lokal
+            Sprzedaj lokal
           </a>
-          <a href={withBase('/#dzielnice')} class="nav-link">
-            Dzielnice
+          <a href={withBase('/#kalkulator')} class="nav-link">
+            Kalkulator
+          </a>
+          <a href={withBase('/#obszar')} class="nav-link">
+            Obszar działania
           </a>
           <a href={withBase('/kontakt')} class="nav-link" aria-current={isActive('/kontakt') ? 'page' : undefined}>
             Kontakt
@@ -57,6 +61,12 @@ const isActive = (prefix: string) => {
         </nav>
 
         <div class="header-actions">
+          <button type="button" id="header-saved-btn" class="header-saved-btn" hidden aria-label="Otwórz schowek zapisanych ofert">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span class="header-saved-count num" id="header-saved-count">0</span>
+          </button>
           <a href={SITE_CONFIG.contact.phoneHref} class="header-phone num">
             {SITE_CONFIG.contact.phoneDisplay}
           </a>
@@ -83,7 +93,8 @@ const isActive = (prefix: string) => {
         <nav class="mobile-nav-list" aria-label="Menu mobilne">
           <a href={withBase('/mieszkania')}>Oferty mieszkań (0% prowizji)</a>
           <a href={withBase('/skup-mieszkan')}>Sprzedaj nam mieszkanie</a>
-          <a href={withBase('/#dzielnice')}>Dzielnice Tarnowskich Gór</a>
+          <a href={withBase('/#kalkulator')}>Kalkulator kosztów i oszczędności</a>
+          <a href={withBase('/#obszar')}>Obszar działania (TG, Bytom, okolice)</a>
           <a href={withBase('/kontakt')}>Kontakt</a>
         </nav>
         <div class="mobile-drawer-actions">
@@ -91,6 +102,8 @@ const isActive = (prefix: string) => {
           <a href={withBase('/mieszkania')} class="btn btn-primary btn-sm">Oferty</a>
         </div>
       </div>
+
+      <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     </header>
 
     <main id="main-content">
@@ -111,12 +124,12 @@ const isActive = (prefix: string) => {
               </span>
               <span>
                 <span class="brand-name">Lofcik <span>Studio</span></span>
-                <span class="brand-sub">Tarnowskie Góry</span>
+                <span class="brand-sub">TG &middot; Bytom &middot; Radzionków &middot; Piekary</span>
               </span>
             </a>
 
             <p style="margin-top: 1rem; font-size: var(--text-sm); color: var(--ink-on-dark-muted); max-width: 36ch;">
-              Bezpośrednia sprzedaż mieszkań bez prowizji (0%) oraz zakup lokali na własny rachunek w Tarnowskich Górach i powiecie tarnogórskim.
+              Bezpośrednia sprzedaż mieszkań bez prowizji (0%) oraz zakup lokali na własny rachunek w Tarnowskich Górach, Bytomiu (Miechowice, Stroszek, Sucha Góra), Radzionkowie i Piekarach Śląskich.
             </p>
 
             <div class="footer-ceidg num">
@@ -131,17 +144,20 @@ const isActive = (prefix: string) => {
             <ul class="footer-list">
               <li><a href={withBase('/mieszkania')}>Oferty mieszkań (0% prowizji)</a></li>
               <li><a href={withBase('/skup-mieszkan')}>Sprzedaj nam mieszkanie</a></li>
-              <li><a href={withBase('/#przed-i-po')}>Metamorfozy Przed i Po</a></li>
+              <li><a href={withBase('/#kalkulator')}>Kalkulator kosztów i oszczędności</a></li>
+              <li><a href={withBase('/#obszar')}>Mapa obszaru działania</a></li>
               <li><a href={withBase('/kontakt')}>Kontakt</a></li>
             </ul>
           </div>
 
           <div>
-            <h2 class="footer-heading">Dzielnice</h2>
-            <ul class="footer-list">
+            <h2 class="footer-heading">Lokalizacje</h2>
+            <ul class="footer-list footer-locations">
               {DISTRICTS_SEO.map((d) => (
                 <li>
-                  <a href={withBase(`/dzielnice/${d.slug}`)}>{d.name}</a>
+                  <a href={withBase(`/dzielnice/${d.slug}`)}>
+                    {d.zone === 'bytom' ? `Bytom ${d.slug === 'bytom-stroszek-sucha-gora' ? 'Stroszek' : d.name}` : d.name}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -182,6 +198,9 @@ const isActive = (prefix: string) => {
       <a href={withBase('/mieszkania')} class="btn btn-primary btn-sm">Oferty (0%)</a>
     </div>
 
+    <CompareBar />
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
     <script>
       const toggle = document.getElementById('mobile-menu-toggle');
       const drawer = document.getElementById('mobile-drawer');
@@ -198,7 +217,31 @@ const isActive = (prefix: string) => {
         });
       }
 
-      const reveals = document.querySelectorAll('.reveal');
+      // Header scroll elevation + reading progress bar
+      const header = document.getElementById('site-header');
+      const progress = document.getElementById('scroll-progress');
+      let ticking = false;
+
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const y = window.scrollY || 0;
+          header?.classList.toggle('is-scrolled', y > 12);
+          if (progress) {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+            progress.style.transform = `scaleX(${ratio})`;
+          }
+          ticking = false;
+        });
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Scroll-triggered reveals
+      const reveals = document.querySelectorAll('.reveal, .reveal-stagger');
       if (reveals.length > 0 && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('has-reveal');
         const observer = new IntersectionObserver(
@@ -210,10 +253,18 @@ const isActive = (prefix: string) => {
               }
             });
           },
-          { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+          { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
         );
         reveals.forEach((el) => observer.observe(el));
       }
     </script>
+
+    <style>
+      .footer-locations {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem 1rem;
+      }
+    </style>
   </body>
 </html>

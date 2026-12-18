@@ -45,7 +45,10 @@ function resolveFilePath(urlPathname) {
   const normalized = path.posix.normalize(decoded);
   if (normalized.includes('..')) return null;
 
-  const relPath = normalized.replace(/^\/+/, '');
+  let relPath = normalized.replace(/^\/+/, '');
+  if (relPath === 'lofcik-studio-v2' || relPath.startsWith('lofcik-studio-v2/')) {
+    relPath = relPath.slice('lofcik-studio-v2'.length).replace(/^\/+/, '');
+  }
   const candidates = [];
 
   if (!relPath) {
@@ -89,7 +92,9 @@ const server = http.createServer((req, res) => {
       'Content-Type': contentType,
       'Cache-Control': isImmutable
         ? 'public, max-age=31536000, immutable'
-        : 'public, max-age=300, must-revalidate',
+        : ext === '.html'
+          ? 'no-cache'
+          : 'public, max-age=300, must-revalidate',
       ...SECURITY_HEADERS,
     });
 

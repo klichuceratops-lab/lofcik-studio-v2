@@ -6,6 +6,8 @@ export interface Props {
   formId: string;
   mode?: 'contact' | 'buyout';
   defaultTopic?: string;
+  defaultMessage?: string;
+  compact?: boolean;
   submitLabel?: string;
 }
 
@@ -13,6 +15,8 @@ const {
   formId,
   mode = 'contact',
   defaultTopic = 'Prezentacja mieszkania',
+  defaultMessage = '',
+  compact = false,
   submitLabel = 'Wyślij wiadomość',
 } = Astro.props;
 
@@ -20,11 +24,17 @@ const web3Key = SITE_CONFIG.contact.web3formsKey;
 const targetEmail = SITE_CONFIG.contact.email;
 ---
 
-<form id={formId} class="lead-form" data-web3-key={web3Key} data-fallback-email={targetEmail} novalidate>
-  <!-- Antyspam honeypot -->
+<form
+  id={formId}
+  class:list={['lead-form', compact && 'lead-form-compact']}
+  data-mode={mode}
+  data-web3-key={web3Key}
+  data-fallback-email={targetEmail}
+  novalidate
+>
   <input type="text" name="botcheck" tabindex="-1" autocomplete="off" style="display:none;" />
 
-  <div class="lead-row-2">
+  <div class:list={[!compact && 'lead-row-2']}>
     <div class="field-group">
       <label class="field-label" for={`${formId}-name`}>Imię i nazwisko *</label>
       <input id={`${formId}-name`} name="name" type="text" required placeholder="np. Anna Nowak" class="field-input" />
@@ -38,13 +48,13 @@ const targetEmail = SITE_CONFIG.contact.email;
   {mode === 'buyout' ? (
     <div class="lead-row-2">
       <div class="field-group">
-        <label class="field-label" for={`${formId}-location`}>Dzielnica / miejscowość *</label>
+        <label class="field-label" for={`${formId}-location`}>Miasto / dzielnica *</label>
         <input
           id={`${formId}-location`}
           name="location"
           type="text"
           required
-          placeholder="np. Osada Jana, Śródmieście, Radzionków"
+          placeholder="np. Tarnowskie Góry, Bytom Miechowice, Stroszek, Radzionków"
           class="field-input"
         />
       </div>
@@ -53,12 +63,13 @@ const targetEmail = SITE_CONFIG.contact.email;
         <select id={`${formId}-condition`} name="condition" class="field-select">
           <option value="Do generalnego remontu">Do generalnego remontu</option>
           <option value="Do odświeżenia / starszy standard">Do odświeżenia / starszy standard</option>
+          <option value="Zadbane / gotowe do zamieszkania">Zadbane / gotowe do zamieszkania</option>
           <option value="Mieszkanie ze spadku / ze starymi meblami">Ze spadku / ze starymi meblami</option>
           <option value="Trudny stan prawny lub zadłużenie">Trudny stan prawny / zadłużenie</option>
         </select>
       </div>
     </div>
-  ) : (
+  ) : !compact ? (
     <div class="lead-row-2">
       <div class="field-group">
         <label class="field-label" for={`${formId}-email`}>Adres e-mail (opcjonalnie)</label>
@@ -71,20 +82,20 @@ const targetEmail = SITE_CONFIG.contact.email;
             Umówienie prezentacji mieszkania
           </option>
           <option value="Rezerwacja przedpremierowa" selected={defaultTopic === 'Rezerwacja przedpremierowa'}>
-            Rezerwacja lokalu w przygotowaniu
+            Zapytanie o mieszkanie w przygotowaniu
           </option>
-          <option value="Sprzedaż mieszkania do remontu" selected={defaultTopic === 'Sprzedaż mieszkania do remontu'}>
-            Chcę sprzedać mieszkanie do remontu
+          <option value="Sprzedaż mieszkania" selected={defaultTopic === 'Sprzedaż mieszkania'}>
+            Chcę sprzedać swoje mieszkanie
           </option>
           <option value="Inne pytanie">Inne pytanie</option>
         </select>
       </div>
     </div>
-  )}
+  ) : null}
 
   <div class="field-group">
     <label class="field-label" for={`${formId}-message`}>
-      {mode === 'buyout' ? 'Krótki opis (metraż, piętro, oczekiwania)' : 'Wiadomość *'}
+      {mode === 'buyout' ? 'Krótki opis (metraż, piętro, orientacyjna cena)' : 'Wiadomość *'}
     </label>
     <textarea
       id={`${formId}-message`}
@@ -92,11 +103,11 @@ const targetEmail = SITE_CONFIG.contact.email;
       required={mode !== 'buyout'}
       placeholder={
         mode === 'buyout'
-          ? 'np. M3, ok. 52 m², 2. piętro, ogrzewanie miejskie, do remontu...'
+          ? 'np. M3, ok. 50 m², 2. piętro, Bytom Miechowice, do remontu...'
           : 'Napisz, które mieszkanie Cię interesuje i w jakich godzinach najwygodniej oddzwonić.'
       }
       class="field-textarea"
-    ></textarea>
+    >{defaultMessage}</textarea>
   </div>
 
   <label class="lead-consent">
@@ -108,18 +119,57 @@ const targetEmail = SITE_CONFIG.contact.email;
   </label>
 
   <div class="lead-submit-row">
-    <button type="submit" class="btn btn-primary">{submitLabel}</button>
-    <span class="lead-note">Odpowiadamy zwykle tego samego dnia.</span>
+    <button type="submit" class="btn btn-primary" style={compact ? 'width: 100%;' : undefined}>
+      {submitLabel}
+    </button>
+    {!compact && <span class="lead-note">Odpowiadamy zwykle tego samego dnia.</span>}
   </div>
 
   <div class="lead-feedback" role="status" aria-live="polite" hidden></div>
 </form>
 
-<script define:vars={{ formId }}>
-  const form = document.getElementById(formId);
-  if (form) {
-    const feedback = form.querySelector('.lead-feedback');
-    const submitBtn = form.querySelector('button[type="submit"]');
+<script>
+  // URL prefill support (from CompareBar, Calculator, or property cards)
+  const urlParams = new URLSearchParams(window.location.search);
+
+  document.querySelectorAll<HTMLFormElement>('.lead-form').forEach((form) => {
+    const mode = form.dataset.mode || 'contact';
+
+    if (mode === 'buyout') {
+      const val = urlParams.get('val');
+      const cond = urlParams.get('cond');
+      const condSel = form.querySelector<HTMLSelectElement>('select[name="condition"]');
+      const msgEl = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+
+      if (cond && condSel) {
+        const match = Array.from(condSel.options).find(
+          (o) => o.value.toLowerCase() === cond.toLowerCase()
+        );
+        if (match) condSel.value = match.value;
+      }
+      if (val && msgEl && !msgEl.value) {
+        const formatted = String(Math.round(Number(val))).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+        msgEl.value = `Szacowana wartość z kalkulatora: ok. ${formatted} zł. Proszę o kontakt w sprawie bezpłatnych oględzin.`;
+      }
+    } else {
+      const topic = urlParams.get('topic');
+      const oferty = urlParams.get('oferty');
+      const topicSel = form.querySelector<HTMLSelectElement>('select[name="topic"]');
+      const msgEl = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+
+      if (topic && topicSel) {
+        const match = Array.from(topicSel.options).find(
+          (o) => o.value.toLowerCase() === topic.toLowerCase()
+        );
+        if (match) topicSel.value = match.value;
+      }
+      if (oferty && msgEl && !msgEl.value) {
+        msgEl.value = `Dzień dobry, interesują mnie zapisane oferty: ${oferty}. Proszę o kontakt w sprawie prezentacji.`;
+      }
+    }
+
+    const feedback = form.querySelector<HTMLElement>('.lead-feedback');
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -131,8 +181,8 @@ const targetEmail = SITE_CONFIG.contact.email;
       const data = new FormData(form);
       if (data.get('botcheck')) return;
 
-      const web3Key = form.getAttribute('data-web3-key');
-      const fallbackEmail = form.getAttribute('data-fallback-email') || 'kontakt@lofcikstudio.pl';
+      const web3Key = form.dataset.web3Key || '';
+      const fallbackEmail = form.dataset.fallbackEmail || 'kontakt@lofcikstudio.pl';
 
       if (submitBtn) submitBtn.setAttribute('disabled', 'true');
 
@@ -153,7 +203,6 @@ const targetEmail = SITE_CONFIG.contact.email;
           }
           form.reset();
         } else {
-          // Tryb demonstracyjny / brak klucza Web3Forms: czytelne potwierdzenie + gotowy link mailto
           const summary = [
             `Imię: ${data.get('name') || ''}`,
             `Telefon: ${data.get('phone') || ''}`,
@@ -183,14 +232,22 @@ const targetEmail = SITE_CONFIG.contact.email;
         if (submitBtn) submitBtn.removeAttribute('disabled');
       }
     });
-  }
+  });
 </script>
 
 <style>
   .lead-form {
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
+    gap: 1.1rem;
+  }
+
+  .lead-form-compact {
+    gap: 0.85rem;
+  }
+
+  .lead-form-compact .field-textarea {
+    min-height: 5.5rem;
   }
 
   .lead-row-2 {
@@ -214,11 +271,6 @@ const targetEmail = SITE_CONFIG.contact.email;
     cursor: pointer;
   }
 
-  .surface-dark .lead-consent,
-  .surface-dark-alt .lead-consent {
-    color: var(--ink-on-dark-muted);
-  }
-
   .lead-consent input {
     margin-top: 0.2rem;
     accent-color: var(--brick);
@@ -229,27 +281,17 @@ const targetEmail = SITE_CONFIG.contact.email;
     text-decoration: underline;
   }
 
-  .surface-dark .lead-consent a,
-  .surface-dark-alt .lead-consent a {
-    color: var(--brass);
-  }
-
   .lead-submit-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem;
-    padding-top: 0.35rem;
+    padding-top: 0.25rem;
   }
 
   .lead-note {
     font-size: var(--text-xs);
     color: var(--ink-on-light-muted);
-  }
-
-  .surface-dark .lead-note,
-  .surface-dark-alt .lead-note {
-    color: var(--ink-on-dark-muted);
   }
 
   .lead-feedback {

@@ -3,9 +3,9 @@ export const SITE_CONFIG = {
   legalName: 'LOFCIK STUDIO GRZEGORZ KUCICZEK',
   owner: 'Grzegorz Kuciczek',
   creator: 'Maciej Klich',
-  tagline: 'Mieszkania w Tarnowskich Górach — bez pośredników i prowizji (0%)',
+  tagline: 'Mieszkania na sprzedaż i skup — Tarnowskie Góry, Bytom (Miechowice, Stroszek), Radzionków, Piekary Śląskie',
   description:
-    'Lofcik Studio Tarnowskie Góry — bezpośrednia sprzedaż mieszkań bez prowizji (0%) oraz szybki, spokojny skup mieszkań w każdym stanie. Kupujesz lub sprzedajesz bezpośrednio właścicielowi.',
+    'Lofcik Studio — bezpośrednia sprzedaż mieszkań bez prowizji (0%) oraz spokojny skup lokali w każdym stanie na terenie Tarnowskich Gór, Bytomia (Miechowice, Stroszek, Sucha Góra), Radzionkowa, Piekar Śląskich i powiatu tarnogórskiego.',
   url: 'https://lofcikstudio.pl',
 
   contact: {
@@ -40,6 +40,7 @@ export const SITE_CONFIG = {
 
   serviceAreas: {
     mainCity: 'Tarnowskie Góry',
+    cities: ['Tarnowskie Góry', 'Bytom', 'Radzionków', 'Piekary Śląskie'],
     districts: [
       'Śródmieście',
       'Osada Jana',
@@ -52,16 +53,17 @@ export const SITE_CONFIG = {
       'Sowice',
       'Rybna',
     ],
+    bytomDistricts: ['Miechowice', 'Stroszek', 'Sucha Góra', 'Szombierki'],
     nearbyTowns: [
+      'Bytom (Miechowice, Stroszek, Sucha Góra)',
       'Radzionków',
+      'Piekary Śląskie',
       'Miasteczko Śląskie',
       'Nakło Śląskie',
       'Świerklaniec',
       'Zbrosławice',
       'Tworóg',
       'Kalety',
-      'Piekary Śląskie',
-      'Bytom',
     ],
   },
 
@@ -88,19 +90,24 @@ export const SITE_CONFIG = {
 
   faqs: [
     {
+      question: 'W jakich miastach i dzielnicach działacie?',
+      answer:
+        'Nasza siedziba mieści się w Tarnowskich Górach, ale na co dzień kupujemy i sprzedajemy mieszkania w całym regionie: w Tarnowskich Górach (Osada Jana, Śródmieście, Lasowice, Stare Tarnowice, Strzybnica, Bobrowniki Śląskie), w Bytomiu (Miechowice, Stroszek, Sucha Góra, Szombierki), w Radzionkowie, Piekarach Śląskich oraz w sąsiednich gminach powiatu tarnogórskiego.',
+    },
+    {
       question: 'Czy przy zakupie mieszkania od Lofcik Studio płacę prowizję?',
       answer:
-        'Nie — płacisz 0% prowizji. Jesteśmy bezpośrednim właścicielem każdego oferowanego lokalu. Kupując od nas zamiast przez agencję, oszczędzasz zwykle od 10 000 do 18 000 zł.',
+        'Nie — płacisz 0% prowizji. Jesteśmy bezpośrednim właścicielem każdego oferowanego lokalu. Kupując bezpośrednio zamiast przez agencję, oszczędzasz zwykle od 10 000 do 18 000 zł (a przy pierwszym mieszkaniu z rynku wtórnego także 2% podatku PCC).',
     },
     {
       question: 'Jakie mieszkania macie w ofercie?',
       answer:
-        'Oferujemy mieszkania w Tarnowskich Górach i najbliższej okolicy w różnych wariantach — od lokali gotowych do wprowadzenia po generalnym remoncie, przez mieszkania przygotowane pod własne wykończenie, po lokale do remontu w niższej cenie wejścia. Każda oferta ma jasno opisany stan i wyposażenie.',
+        'Oferujemy mieszkania w różnych wariantach — od lokali gotowych do wprowadzenia po remoncie, przez mieszkania przygotowane pod własne wykończenie, po lokale do remontu w niższej cenie wejścia. Każde mieszkanie jest inne i ma jasno opisany aktualny stan oraz wyposażenie.',
     },
     {
       question: 'Czy mieszkanie od Was można kupić na kredyt hipoteczny?',
       answer:
-        'Tak. Wszystkie nasze mieszkania mają uregulowany stan prawny i czystą księgę wieczystą bez obciążeń. Przekazujemy komplet dokumentów wymaganych przez bank i notariusza.',
+        'Tak. Wszystkie nasze mieszkania mają uregulowany stan prawny i czystą księgę wieczystą bez obciążeń. Przekazujemy komplet dokumentów wymaganych przez rzeczoznawcę bankowego i notariusza.',
     },
     {
       question: 'Chcę sprzedać swoje mieszkanie — jakie lokale kupujecie?',
