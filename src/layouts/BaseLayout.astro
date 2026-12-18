@@ -207,6 +207,24 @@ const isActive = (prefix: string) => {
           });
         });
       }
+
+      // Subtle architectural scroll-reveal (graceful, never blocks content)
+      const reveals = document.querySelectorAll('.reveal');
+      if (reveals.length > 0 && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('has-reveal');
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+        );
+        reveals.forEach((el) => observer.observe(el));
+      }
     </script>
   </body>
 </html>

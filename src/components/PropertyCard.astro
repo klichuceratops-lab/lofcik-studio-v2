@@ -20,6 +20,7 @@ const {
   area,
   rooms,
   floor,
+  order,
   coverImage,
 } = property.data;
 
@@ -36,7 +37,16 @@ const statusLabels: Record<typeof status, string> = {
 };
 ---
 
-<article class="prop-card" data-status={status} data-standard={finishStandard} data-district={district}>
+<article
+  class="prop-card"
+  data-status={status}
+  data-standard={finishStandard}
+  data-district={district}
+  data-price={price}
+  data-area={area}
+  data-ppm={pricePerM2}
+  data-order={order}
+>
   <a href={propHref} class="prop-media">
     <img
       src={withBase(coverImage)}

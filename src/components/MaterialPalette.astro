@@ -1,0 +1,351 @@
+---
+const materials = [
+  {
+    id: 'cegla',
+    code: 'MAT 01',
+    name: 'Odkryta śląska cegła',
+    subtitle: 'Kamienice Śródmieścia · Piaskowana i impregnowana',
+    origin: 'Oryginalna substancja budynku (często 100+ lat)',
+    detail:
+      'Tam, gdzie pod warstwami starego tynku kryje się zdrowa cegła, nie zakrywamy jej płytą GK. Oczyszczamy ją mechanicznie, uzupełniamy fugę mineralną i zabezpieczamy matowym impregnatem, żeby nie pyliła i ocieplała salon przez dekady.',
+    usage: 'Ściany akcentowe w salonach, sypialniach i strefach umywalkowych',
+    swatchStyle:
+      'background: repeating-linear-gradient(0deg, rgba(20,14,12,0.45) 0 2px, transparent 2px 24px), linear-gradient(135deg, #8E3A24 0%, #6B2A1A 48%, #9D472E 100%);',
+  },
+  {
+    id: 'dab',
+    code: 'MAT 02',
+    name: 'Dąb w jodełkę (AC5 / olej)',
+    subtitle: 'Ciepła baza każdego mieszkania',
+    origin: 'Klasa użyteczności 33 / wodoodporny rdzeń lub parkiet dębowy',
+    detail:
+      'Podłoga wyznacza temperaturę całego wnętrza. Kładziemy jodełkę bez progów między pokojami na wylewce samopoziomującej — ciepłą w dotyku, odporną na rysy i świetną pod ogrzewanie podłogowe.',
+    usage: 'Cała strefa dzienna, sypialnie i przedpokój (jeden spójny rytm)',
+    swatchStyle:
+      'background: repeating-linear-gradient(45deg, rgba(60,38,18,0.16) 0 6px, transparent 6px 12px), repeating-linear-gradient(-45deg, rgba(255,232,200,0.1) 0 6px, transparent 6px 12px), linear-gradient(135deg, #B58754 0%, #8C6239 55%, #A67948 100%);',
+  },
+  {
+    id: 'grafit',
+    code: 'MAT 03',
+    name: 'Matowy grafit & kaszmir',
+    subtitle: 'Zabudowy na wymiar od lokalnego stolarza',
+    origin: 'Płyta anti-fingerprint + okucia z cichym domykiem Blum',
+    detail:
+      'Nie wstawiamy gotowych zestawów kuchennych z marketu. Każdą kuchnię i szafę projektujemy do samego sufitu u lokalnego stolarza — z głębokimi szufladami, pełnym wysuwem i matowymi frontami, na których nie zostają ślady palców.',
+    usage: 'Kuchnie, wyspy, wysokie szafy w sypialniach i przedpokojach',
+    swatchStyle:
+      'background: linear-gradient(135deg, #272624 0%, #272624 52%, #CFC5B7 52.5%, #DDD5C8 100%);',
+  },
+  {
+    id: 'mosiadz',
+    code: 'MAT 04',
+    name: 'Szczotkowany mosiądz i czarna stal',
+    subtitle: 'Architektoniczne detale i przeszklenia',
+    origin: 'Stal malowana proszkowo + kinkiety i uchwyty mosiężne',
+    detail:
+      'O charakterze loftu decydują proporcje i światło. Łączymy czarne, matowe szynoprzewody i stalowe przeszklenia ze szkłem ryflowanym z ciepłym blaskiem szczotkowanego mosiądzu w uchwytach i oprawach.',
+    usage: 'Przeszklenia loftowe, armatura podtynkowa, oświetlenie wielopunktowe',
+    swatchStyle:
+      'background: repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 3px), linear-gradient(135deg, #D2AE72 0%, #9E7B43 52%, #232120 53%, #141312 100%);',
+  },
+  {
+    id: 'kamien',
+    code: 'MAT 05',
+    name: 'Wielkoformatowy gres kamienny',
+    subtitle: 'Łazienki walk-in bez zbędnych fug',
+    origin: 'Gres rektyfikowany 120×60 cm + hydroizolacja systemowa',
+    detail:
+      'W łazienkach stawiamy na spokój i trwałość: wielkoformatowe płyty o strukturze ciepłego kamienia, odpływy liniowe w posadzce, szafki stolarskie pod umywalkę i ukryte podświetlenie LED w lustrze.',
+    usage: 'Strefy prysznicowe walk-in, blaty i pasy między szafkami',
+    swatchStyle:
+      'background: radial-gradient(circle at 25% 30%, rgba(255,255,255,0.22), transparent 55%), linear-gradient(135deg, #B5AEA4 0%, #8F887E 50%, #A9A298 100%);',
+  },
+];
+---
+
+<section class="section surface-dark-alt mat-section reveal" aria-labelledby="mat-heading">
+  <div class="container">
+    <div class="mat-head">
+      <div>
+        <span class="eyebrow">Rzemiosło z bliska</span>
+        <h2 id="mat-heading" class="mat-title">
+          Próbnik materiałów <span class="accent-italic">Lofcik Studio</span>
+        </h2>
+      </div>
+      <p class="mat-lead">
+        Zanim zobaczysz mieszkanie na żywo, sprawdź z czego powstają nasze wnętrza. Wybieramy materiały, które starzeją się szlachetnie — nie na sezon, ale na lata.
+      </p>
+    </div>
+
+    <div class="mat-layout">
+      <div class="mat-swatches" role="tablist" aria-label="Wybierz materiał z próbnika">
+        {materials.map((m, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            class:list={['mat-swatch-btn', idx === 0 && 'is-active']}
+            data-mat-idx={idx}
+          >
+            <span class="mat-tile" style={m.swatchStyle} aria-hidden="true"></span>
+            <span class="mat-btn-text">
+              <small class="num">{m.code}</small>
+              <strong>{m.name}</strong>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <article class="mat-detail surface-dark" aria-live="polite">
+        <div class="mat-detail-top">
+          <div id="mat-preview" class="mat-preview-tile" style={materials[0].swatchStyle} aria-hidden="true"></div>
+          <div>
+            <span id="mat-code" class="mat-code num">{materials[0].code}</span>
+            <h3 id="mat-name" class="mat-detail-name">{materials[0].name}</h3>
+            <p id="mat-sub" class="mat-detail-sub">{materials[0].subtitle}</p>
+          </div>
+        </div>
+
+        <p id="mat-desc" class="mat-detail-desc">{materials[0].detail}</p>
+
+        <dl class="mat-specs">
+          <div>
+            <dt>Specyfikacja</dt>
+            <dd id="mat-origin">{materials[0].origin}</dd>
+          </div>
+          <div>
+            <dt>Gdzie stosujemy</dt>
+            <dd id="mat-usage">{materials[0].usage}</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ materials }}>
+  const btns = document.querySelectorAll('.mat-swatch-btn');
+  const preview = document.getElementById('mat-preview');
+  const codeEl = document.getElementById('mat-code');
+  const nameEl = document.getElementById('mat-name');
+  const subEl = document.getElementById('mat-sub');
+  const descEl = document.getElementById('mat-desc');
+  const originEl = document.getElementById('mat-origin');
+  const usageEl = document.getElementById('mat-usage');
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-mat-idx') || 0);
+      const m = materials[idx];
+      if (!m) return;
+
+      btns.forEach((b) => {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-selected', 'true');
+
+      if (preview) preview.setAttribute('style', m.swatchStyle);
+      if (codeEl) codeEl.textContent = m.code;
+      if (nameEl) nameEl.textContent = m.name;
+      if (subEl) subEl.textContent = m.subtitle;
+      if (descEl) descEl.textContent = m.detail;
+      if (originEl) originEl.textContent = m.origin;
+      if (usageEl) usageEl.textContent = m.usage;
+    });
+  });
+</script>
+
+<style>
+  .mat-section {
+    border-top: 1px solid var(--border-dark-soft);
+    border-bottom: 1px solid var(--border-dark-soft);
+  }
+
+  .mat-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 2.75rem;
+  }
+
+  @media (min-width: 960px) {
+    .mat-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .mat-title {
+    font-size: var(--text-2xl);
+    margin-top: 0.75rem;
+    color: var(--ink-on-dark);
+  }
+
+  .mat-lead {
+    max-width: 44ch;
+    color: var(--ink-on-dark-muted);
+    font-size: var(--text-sm);
+  }
+
+  .mat-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 960px) {
+    .mat-layout {
+      grid-template-columns: 0.92fr 1.08fr;
+    }
+  }
+
+  .mat-swatches {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .mat-swatch-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.85rem 1rem;
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-xs);
+    color: var(--ink-on-dark-muted);
+    transition:
+      border-color var(--dur-fast) ease,
+      transform var(--dur-fast) var(--ease-architectural),
+      background-color var(--dur-fast) ease;
+  }
+
+  .mat-swatch-btn:hover {
+    border-color: var(--brass);
+    color: var(--ink-on-dark);
+    transform: translateX(3px);
+  }
+
+  .mat-swatch-btn.is-active {
+    border-color: var(--brick);
+    background-color: var(--bg-dark-card);
+    color: var(--ink-on-dark);
+  }
+
+  .mat-tile {
+    width: 3.1rem;
+    height: 3.1rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-xs);
+    border: 1px solid hsla(36 25% 94% / 0.16);
+    box-shadow: inset 0 1px 0 hsla(0 0% 100% / 0.14);
+  }
+
+  .mat-btn-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .mat-btn-text small {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--brass);
+    font-weight: 700;
+  }
+
+  .mat-btn-text strong {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 500;
+    color: inherit;
+  }
+
+  .mat-detail {
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .mat-detail-top {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--border-dark-soft);
+  }
+
+  .mat-preview-tile {
+    width: 4.75rem;
+    height: 4.75rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-xs);
+    border: 1px solid hsla(36 25% 94% / 0.22);
+    box-shadow: var(--shadow-dark);
+  }
+
+  .mat-code {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--brass);
+  }
+
+  .mat-detail-name {
+    font-size: var(--text-xl);
+    color: var(--ink-on-dark);
+    margin-top: 0.25rem;
+  }
+
+  .mat-detail-sub {
+    font-size: var(--text-xs);
+    color: var(--ink-on-dark-muted);
+    margin-top: 0.25rem;
+  }
+
+  .mat-detail-desc {
+    font-size: var(--text-base);
+    color: var(--ink-on-dark);
+    line-height: 1.72;
+  }
+
+  .mat-specs {
+    margin: auto 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-dark-soft);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .mat-specs {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .mat-specs dt {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--brass);
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .mat-specs dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-on-dark-muted);
+  }
+</style>
