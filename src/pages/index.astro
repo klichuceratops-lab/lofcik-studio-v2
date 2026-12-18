@@ -1,0 +1,875 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import BeforeAfterSlider from '../components/BeforeAfterSlider.astro';
+import StandardsMatrix from '../components/StandardsMatrix.astro';
+import BuyoutBanner from '../components/BuyoutBanner.astro';
+import { SITE_CONFIG } from '../config/site';
+import { DISTRICTS_SEO } from '../data/districts';
+
+const allProperties = (await getCollection('mieszkania')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const activeProperties = allProperties.filter(
+  (p) => p.data.status === 'dostepne' || p.data.status === 'w-przygotowaniu'
+);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: SITE_CONFIG.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Mieszkania na sprzedaż w Tarnowskich Górach — Lofcik Studio',
+  itemListElement: allProperties.map((prop, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    url: `${SITE_CONFIG.url}/mieszkania/${prop.slug}`,
+    name: prop.data.title,
+  })),
+};
+
+const countByStandard = (std: string) =>
+  allProperties.filter((p) => (p.data.finishStandard || 'pod-klucz') === std).length;
+---
+
+<BaseLayout
+  title="Mieszkania na sprzedaż Tarnowskie Góry — Bez pośredników (0% prowizji)"
+  description="Lofcik Studio Tarnowskie Góry: mieszkania bezpośrednio od właściciela (0% prowizji) w trzech standardach — pod klucz z meblami, pod wykończenie lub do remontu. Odkupujemy też lokale do remontu."
+  preloadImage="/images/hero-loft.webp"
+  customSchema={[faqSchema, itemListSchema]}
+>
+  <!-- 1. CINEMATIC DARK SILESIAN LOFT HERO -->
+  <section class="hero surface-dark">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Tarnowskie Góry &middot; Bezpośrednio od właściciela</span>
+        <h1 class="hero-title">
+          Mieszkania z charakterem, w których po prostu chcesz zamieszkać.
+        </h1>
+        <p class="hero-lead">
+          Kupujemy mieszkania z potencjałem w Tarnowskich Górach, przywracamy im techniczną i wizualną jakość, a następnie oddajemy bezpośrednio — <strong>bez prowizji pośrednika (0%)</strong>, w standardzie dopasowanym do Twojego budżetu.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#oferty" class="btn btn-primary">
+            Zobacz dostępne lokale ({activeProperties.length}) &darr;
+          </a>
+          <a href="/skup-mieszkan" class="btn btn-outline-dark">
+            Sprzedaj nam mieszkanie
+          </a>
+        </div>
+      </div>
+
+      <figure class="hero-visual">
+        <div class="hero-frame">
+          <img
+            src="/images/hero-loft.webp"
+            alt="Zrewitalizowany loft w kamienicy z odkrytą cegłą i dębową jodełką — Lofcik Studio Tarnowskie Góry"
+            width="1344"
+            height="756"
+            fetchpriority="high"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="hero-caption">
+          <div>
+            <strong>Śródmieście · Loft w kamienicy (62 m&sup2;)</strong>
+            <span>Odkryta cegła, ogrzewanie podłogowe, kuchnia na wymiar</span>
+          </div>
+          <a href="/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze" class="hero-caption-link num">
+            519 000 zł &rarr;
+          </a>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="container">
+      <dl class="hero-metrics num">
+        <div>
+          <dt>Prowizja pośrednika</dt>
+          <dd>0% <span>— oszczędzasz 10–18 tys. zł</span></dd>
+        </div>
+        <div>
+          <dt>Elastyczność zakupu</dt>
+          <dd>3 standardy <span>— od stanu wyjściowego po pod klucz</span></dd>
+        </div>
+        <div>
+          <dt>Bezpieczeństwo</dt>
+          <dd>Rękojmia i zdjęcia <span>— pełna dokumentacja instalacji</span></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 2. CATALOG WITH FLUID DUAL FILTER -->
+  <section id="oferty" class="section surface-light">
+    <div class="container">
+      <div class="section-head-row">
+        <div class="section-head-copy">
+          <span class="eyebrow">Oferta bezpośrednia</span>
+          <h2 class="section-title">Aktualne mieszkania w Tarnowskich Górach</h2>
+          <p class="section-sub">
+            Każdy lokal posiada uregulowaną księgę wieczystą i pełną dokumentację do kredytu hipotecznego.
+          </p>
+        </div>
+        <a href="/mieszkania" class="text-link">Pełny katalog ({allProperties.length}) &rarr;</a>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-pills" role="group" aria-label="Filtruj według standardu wykończenia">
+          <button type="button" class="filter-pill is-active" data-std="all">
+            Wszystkie ({allProperties.length})
+          </button>
+          <button type="button" class="filter-pill" data-std="pod-klucz">
+            Pod klucz ({countByStandard('pod-klucz')})
+          </button>
+          <button type="button" class="filter-pill" data-std="pod-wykonczenie">
+            Pod wykończenie ({countByStandard('pod-wykonczenie')})
+          </button>
+          <button type="button" class="filter-pill" data-std="do-remontu">
+            Do remontu ({countByStandard('do-remontu')})
+          </button>
+        </div>
+
+        <div class="filter-status">
+          <label for="home-status-filter">Status:</label>
+          <select id="home-status-filter" class="field-select filter-select">
+            <option value="all">Wszystkie statusy</option>
+            <option value="dostepne">Dostępne od zaraz</option>
+            <option value="w-przygotowaniu">W przygotowaniu</option>
+            <option value="sprzedane">Zrealizowane</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="home-properties-grid" class="properties-grid">
+        {allProperties.map((property) => (
+          <PropertyCard property={property} />
+        ))}
+      </div>
+
+      <p id="home-no-results" class="no-results" hidden>
+        Brak lokali spełniających oba wybrane kryteria. Zmień filtr lub zapytaj nas o mieszkania przedpremierowe.
+      </p>
+
+      <div class="prelaunch-strip">
+        <div>
+          <h3>Szukasz konkretnego metrażu lub dzielnicy?</h3>
+          <p>
+            Część mieszkań rezerwujemy jeszcze na etapie prac instalacyjnych i stolarskich — zanim trafią na portale ogłoszeniowe.
+          </p>
+        </div>
+        <div class="prelaunch-actions">
+          <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-dark btn-sm num">
+            {SITE_CONFIG.contact.phoneDisplay}
+          </a>
+          <a href="/kontakt" class="btn btn-primary btn-sm">Zostaw kontakt</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. BEFORE / AFTER SLIDER -->
+  <BeforeAfterSlider />
+
+  <!-- 4. 3 STANDARDS & 4-STEP PROCESS -->
+  <StandardsMatrix />
+
+  <!-- 5. STUDIO & LOCAL TRUST -->
+  <section class="section surface-light-alt studio-section">
+    <div class="container studio-grid">
+      <div class="studio-card surface-dark">
+        <span class="eyebrow">Lokalna pracownia</span>
+        <h2 class="studio-card-title">Lofcik Studio<br />Grzegorz Kuciczek</h2>
+        <p class="studio-card-text">
+          Nie jesteśmy anonimowym pośrednikiem ani sieciową agencją. Znamy specyfikę tarnogórskich spółdzielni, niskich bloków i stuletnich kamienic w Śródmieściu. Każdy lokal podpisujemy własnym nazwiskiem.
+        </p>
+        <dl class="studio-ceidg num">
+          <div>
+            <dt>Siedziba</dt>
+            <dd>{SITE_CONFIG.company.street}, {SITE_CONFIG.company.postalCode} {SITE_CONFIG.company.city}</dd>
+          </div>
+          <div>
+            <dt>NIP / REGON</dt>
+            <dd>{SITE_CONFIG.company.nip} / {SITE_CONFIG.company.regon}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="studio-copy">
+        <span class="eyebrow">Dlaczego kupujący nam ufają</span>
+        <h2 class="section-title">Remontujemy tak, żebyśmy sami chcieli w tych wnętrzach mieszkać</h2>
+        <p class="section-sub">
+          Rynek wtórny pełen jest lokali odświeżonych po najniższej linii oporu. U nas wiesz dokładnie, co jest pod płytkami i tynkiem — bo każda inwestycja zaczyna się od instalacji i rzetelnego projektu.
+        </p>
+
+        <div class="trust-pillars">
+          <div>
+            <h3>Zdjęcia z prac ukrytych</h3>
+            <p>
+              Przed zamknięciem ścian dokumentujemy przebieg nowej elektryki i hydrauliki. Otrzymujesz pełne archiwum fotograficzne przy odbiorze.
+            </p>
+          </div>
+          <div>
+            <h3>Czysta dokumentacja do banku</h3>
+            <p>
+              Przygotowujemy komplet zaświadczeń ze spółdzielni i wspólnoty, czystą księgę wieczystą oraz sprawną obsługę kancelarii notarialnej.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CALM BUYOUT BANNER -->
+  <BuyoutBanner />
+
+  <!-- 7. LOCAL SEO DISTRICTS INDEX -->
+  <section class="section surface-light">
+    <div class="container">
+      <div class="section-head-row">
+        <div class="section-head-copy">
+          <span class="eyebrow">Lokalny rynek wtórny</span>
+          <h2 class="section-title">Dzielnice Tarnowskich Gór, które znamy od podszewki</h2>
+          <p class="section-sub">
+            Sprawdź charakterystykę zabudowy, ogrzewanie oraz aktualne oferty w wybranej części miasta.
+          </p>
+        </div>
+      </div>
+
+      <div class="districts-grid">
+        {DISTRICTS_SEO.map((d) => {
+          const count = allProperties.filter((p) => p.data.district === d.matchName).length;
+          return (
+            <a href={`/dzielnice/${d.slug}`} class="district-card">
+              <div class="district-card-top">
+                <h3>{d.name}</h3>
+                <span class="district-count num">
+                  {count} {count === 1 ? 'lokal' : 'lokale'}
+                </span>
+              </div>
+              <p>{d.lead}</p>
+              <div class="district-meta num">
+                <span>{d.avgPriceRange}</span>
+                <span class="district-arrow">Przewodnik i oferty &rarr;</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FAQ (Schema FAQPage) -->
+  <section id="faq" class="section surface-light-alt faq-section">
+    <div class="container faq-container">
+      <div class="section-head-copy" style="margin-bottom: 2.5rem;">
+        <span class="eyebrow">Najczęstsze pytania</span>
+        <h2 class="section-title">Konkretne odpowiedzi przed zakupem i sprzedażą</h2>
+      </div>
+
+      <div class="faq-list">
+        {SITE_CONFIG.faqs.map((faq, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary class="faq-q">
+              <span>{faq.question}</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">
+              <p>{faq.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const pills = document.querySelectorAll('.filter-pill');
+  const statusSelect = document.getElementById('home-status-filter') as HTMLSelectElement | null;
+  const cards = document.querySelectorAll('#home-properties-grid .prop-card');
+  const noResults = document.getElementById('home-no-results');
+
+  let activeStd = 'all';
+  let activeStatus = 'all';
+
+  function filterCards() {
+    let visible = 0;
+    cards.forEach((card) => {
+      const el = card as HTMLElement;
+      const matchStd = activeStd === 'all' || el.dataset.standard === activeStd;
+      const matchStatus = activeStatus === 'all' || el.dataset.status === activeStatus;
+      el.hidden = !(matchStd && matchStatus);
+      if (!el.hidden) visible++;
+    });
+    if (noResults) noResults.hidden = visible > 0;
+  }
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      activeStd = pill.getAttribute('data-std') || 'all';
+      pills.forEach((p) => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      filterCards();
+    });
+  });
+
+  statusSelect?.addEventListener('change', () => {
+    activeStatus = statusSelect.value || 'all';
+    filterCards();
+  });
+</script>
+
+<style>
+  /* Hero */
+  .hero {
+    padding-top: clamp(3rem, 6vw, 5.25rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--border-dark-soft);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.25rem, 4.5vw, 4rem);
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: 1.02fr 1.12fr;
+    }
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .hero-title {
+    font-size: var(--text-hero);
+    line-height: 1.04;
+    color: var(--ink-on-dark);
+    letter-spacing: -0.03em;
+  }
+
+  .hero-lead {
+    font-size: var(--text-lg);
+    color: var(--ink-on-dark-muted);
+    max-width: 48ch;
+    line-height: 1.6;
+  }
+
+  .hero-lead strong {
+    color: var(--ink-on-dark);
+    font-weight: 700;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    padding-top: 0.4rem;
+  }
+
+  .hero-visual {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-frame {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-xs);
+    background-color: var(--bg-dark-elevated);
+    box-shadow: var(--shadow-dark);
+  }
+
+  .hero-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--bg-dark-elevated);
+    border: 1px solid var(--border-dark);
+    border-top: 0;
+  }
+
+  .hero-caption strong {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--ink-on-dark);
+  }
+
+  .hero-caption span {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--ink-on-dark-muted);
+    margin-top: 0.15rem;
+  }
+
+  .hero-caption-link {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--brass);
+    white-space: nowrap;
+  }
+
+  .hero-caption-link:hover {
+    color: var(--ink-on-dark);
+  }
+
+  .hero-metrics {
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-dark-soft);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .hero-metrics {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .hero-metrics dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--brass);
+    margin-bottom: 0.35rem;
+  }
+
+  .hero-metrics dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--ink-on-dark);
+  }
+
+  .hero-metrics dd span {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-on-dark-muted);
+    font-weight: 500;
+  }
+
+  /* Section heads */
+  .section-head-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 2.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .section-head-row {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .section-head-copy {
+    max-width: 42rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .section-title {
+    font-size: var(--text-2xl);
+  }
+
+  .section-sub {
+    color: var(--ink-on-light-muted);
+  }
+
+  .text-link {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--brick-deep);
+    white-space: nowrap;
+  }
+
+  .text-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xs);
+    margin-bottom: 2.25rem;
+  }
+
+  @media (min-width: 960px) {
+    .filter-bar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-pill {
+    padding: 0.55rem 0.95rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    color: var(--ink-on-light-muted);
+    transition: all var(--dur-fast) ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink-on-light);
+    background-color: var(--bg-light);
+  }
+
+  .filter-pill.is-active {
+    background-color: var(--bg-dark);
+    color: var(--ink-on-dark);
+  }
+
+  .filter-status {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--ink-on-light-muted);
+  }
+
+  .filter-select {
+    width: auto;
+    padding: 0.5rem 0.85rem;
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .properties-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .properties-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 2.5rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    color: var(--ink-on-light-muted);
+    margin-top: 1.5rem;
+  }
+
+  .prelaunch-strip {
+    margin-top: 2.75rem;
+    padding: 1.75rem 2rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    border-left: 3px solid var(--brick);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 900px) {
+    .prelaunch-strip {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .prelaunch-strip h3 {
+    font-size: var(--text-lg);
+    margin-bottom: 0.35rem;
+  }
+
+  .prelaunch-strip p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+    max-width: 56ch;
+  }
+
+  .prelaunch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  /* Studio trust section */
+  .studio-section {
+    border-top: 1px solid var(--border-light);
+  }
+
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .studio-grid {
+      grid-template-columns: 0.92fr 1.08fr;
+    }
+  }
+
+  .studio-card {
+    padding: clamp(2rem, 4vw, 3rem);
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .studio-card-title {
+    font-size: var(--text-2xl);
+    color: var(--ink-on-dark);
+  }
+
+  .studio-card-text {
+    font-size: var(--text-sm);
+    color: var(--ink-on-dark-muted);
+    line-height: 1.7;
+  }
+
+  .studio-ceidg {
+    margin: 0.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-dark-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: var(--text-xs);
+  }
+
+  .studio-ceidg div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .studio-ceidg dt {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .studio-ceidg dd {
+    margin: 0;
+    color: var(--ink-on-dark);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .studio-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .trust-pillars {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-top: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-light);
+  }
+
+  @media (min-width: 640px) {
+    .trust-pillars {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .trust-pillars h3 {
+    font-size: var(--text-lg);
+    margin-bottom: 0.4rem;
+  }
+
+  .trust-pillars p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+  }
+
+  /* Districts grid */
+  .districts-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .districts-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .districts-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .district-card {
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xs);
+    padding: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition:
+      border-color var(--dur-fast) ease,
+      transform var(--dur-fast) var(--ease-architectural);
+  }
+
+  .district-card:hover {
+    border-color: var(--brick);
+    transform: translateY(-2px);
+  }
+
+  .district-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .district-card h3 {
+    font-size: var(--text-xl);
+  }
+
+  .district-count {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--brick-deep);
+  }
+
+  .district-card p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+    flex: 1;
+  }
+
+  .district-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-light);
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+  }
+
+  .district-arrow {
+    color: var(--ink-on-light);
+    font-weight: 700;
+  }
+
+  .district-card:hover .district-arrow {
+    color: var(--brick-deep);
+  }
+
+  /* FAQ */
+  .faq-section {
+    border-top: 1px solid var(--border-light);
+  }
+
+  .faq-container {
+    max-width: 54rem;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--border-light);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .faq-q {
+    list-style: none;
+    cursor: pointer;
+    padding: 1.35rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    color: var(--ink-on-light);
+  }
+
+  .faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-plus {
+    font-family: var(--font-sans);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--brick-deep);
+    transition: transform var(--dur-fast) ease;
+    flex-shrink: 0;
+  }
+
+  .faq-item[open] .faq-plus {
+    transform: rotate(45deg);
+  }
+
+  .faq-a {
+    padding-bottom: 1.5rem;
+    color: var(--ink-on-light-muted);
+    font-size: var(--text-sm);
+    max-width: 68ch;
+  }
+</style>

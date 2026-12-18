@@ -1,0 +1,287 @@
+---
+import { SITE_CONFIG } from '../config/site';
+
+const standards = [
+  SITE_CONFIG.finishStandards['do-remontu'],
+  SITE_CONFIG.finishStandards['pod-wykonczenie'],
+  SITE_CONFIG.finishStandards['pod-klucz'],
+];
+---
+
+<section id="standardy" class="section surface-light">
+  <div class="container">
+    <div class="std-head">
+      <span class="eyebrow">3 standardy zakupu</span>
+      <h2 class="std-title">Wybierz etap wykończenia dopasowany do swojego budżetu</h2>
+      <p class="std-sub">
+        Nie narzucamy jednego scenariusza. Możesz kupić mieszkanie jako bazę do własnego remontu, po najcięższych pracach instalacyjnych albo w pełni umeblowane pod klucz.
+      </p>
+    </div>
+
+    <div class="std-grid">
+      {standards.map((std, idx) => (
+        <div class:list={['std-col', idx === 2 && 'std-col-featured']}>
+          <div class="std-col-top">
+            <span class="std-num num">{std.orderLabel}</span>
+            <span class="std-note">{std.priceNote}</span>
+          </div>
+
+          <h3 class="std-col-name">{std.name}</h3>
+          <p class="std-col-for">{std.forWhom}</p>
+
+          <ul class="std-list">
+            {std.doneItems.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+
+          <p class="std-flex">{std.flexibleNote}</p>
+
+          <a href={`/mieszkania?standard=${std.key}`} class="std-cta">
+            Zobacz lokale: {std.shortLabel} &rarr;
+          </a>
+        </div>
+      ))}
+    </div>
+
+    <div class="process-wrap">
+      <div class="process-head">
+        <span class="eyebrow">Jak pracujemy</span>
+        <h3 class="process-title">Cztery etapy, które widzisz na zdjęciach jeszcze przed zakupem</h3>
+      </div>
+
+      <ol class="process-grid">
+        {SITE_CONFIG.processSteps.map((step) => (
+          <li class="process-step">
+            <span class="process-num num">{step.step}</span>
+            <h4>{step.title}</h4>
+            <p>{step.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .std-head {
+    max-width: 44rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-bottom: 3rem;
+  }
+
+  .std-title {
+    font-size: var(--text-2xl);
+  }
+
+  .std-sub {
+    color: var(--ink-on-light-muted);
+    font-size: var(--text-base);
+  }
+
+  .std-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  @media (min-width: 960px) {
+    .std-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .std-col {
+    padding: 2.25rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .std-col:last-child {
+    border-bottom: 0;
+  }
+
+  @media (min-width: 960px) {
+    .std-col {
+      border-bottom: 0;
+      border-right: 1px solid var(--border-light);
+    }
+    .std-col:last-child {
+      border-right: 0;
+    }
+  }
+
+  .std-col-featured {
+    background-color: var(--bg-dark);
+    color: var(--ink-on-dark);
+  }
+
+  .std-col-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .std-num {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--brick-deep);
+    line-height: 1;
+  }
+
+  .std-col-featured .std-num {
+    color: var(--brass);
+  }
+
+  .std-note {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-on-light-muted);
+  }
+
+  .std-col-featured .std-note {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .std-col-name {
+    font-size: var(--text-xl);
+  }
+
+  .std-col-for {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+  }
+
+  .std-col-featured .std-col-for {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .std-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    font-size: var(--text-sm);
+  }
+
+  .std-col-featured .std-list {
+    border-color: var(--border-dark-soft);
+  }
+
+  .std-list li {
+    padding-left: 1.2rem;
+    position: relative;
+  }
+
+  .std-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62rem;
+    width: 0.45rem;
+    height: 1px;
+    background-color: var(--brick);
+  }
+
+  .std-col-featured .std-list li::before {
+    background-color: var(--brass);
+  }
+
+  .std-flex {
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    margin-top: auto;
+  }
+
+  .std-col-featured .std-flex {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .std-cta {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--brick-deep);
+    padding-top: 0.5rem;
+  }
+
+  .std-col-featured .std-cta {
+    color: var(--brass);
+  }
+
+  .std-cta:hover {
+    text-decoration: underline;
+  }
+
+  /* Process strip */
+  .process-wrap {
+    margin-top: clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .process-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .process-title {
+    font-size: var(--text-xl);
+    max-width: 36rem;
+  }
+
+  .process-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .process-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .process-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .process-step {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .process-num {
+    font-size: var(--text-xs);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--brick-deep);
+  }
+
+  .process-step h4 {
+    font-size: var(--text-lg);
+    line-height: 1.25;
+  }
+
+  .process-step p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+  }
+</style>

@@ -1,0 +1,246 @@
+---
+export interface Props {
+  price: number;
+  title: string;
+}
+
+const { price, title } = Astro.props;
+const commissionSaving = Math.round((price * 0.03) / 100) * 100;
+const fmt = (n: number) => new Intl.NumberFormat('pl-PL').format(n);
+---
+
+<section class="calc-box" aria-labelledby="calc-heading">
+  <div class="calc-top">
+    <div>
+      <span class="eyebrow">Finansowanie w jednym kredycie</span>
+      <h2 id="calc-heading" class="calc-title">Symulator raty i oszczędności (0% prowizji)</h2>
+    </div>
+    <div class="calc-saving num">
+      <span>Oszczędzasz na prowizji biura (~3%)</span>
+      <strong>{fmt(commissionSaving)} zł</strong>
+    </div>
+  </div>
+
+  <div class="calc-grid">
+    <div class="calc-controls">
+      <div class="calc-slider-group">
+        <div class="calc-slider-head">
+          <label for="calc-down">Wkład własny</label>
+          <output id="calc-down-out" class="num">20% ({fmt(Math.round(price * 0.2))} zł)</output>
+        </div>
+        <input id="calc-down" type="range" min="10" max="60" step="5" value="20" />
+      </div>
+
+      <div class="calc-slider-group">
+        <div class="calc-slider-head">
+          <label for="calc-years">Okres spłaty</label>
+          <output id="calc-years-out" class="num">25 lat</output>
+        </div>
+        <input id="calc-years" type="range" min="10" max="30" step="1" value="25" />
+      </div>
+
+      <div class="calc-slider-group">
+        <div class="calc-slider-head">
+          <label for="calc-rate">Szacowane oprocentowanie (RRSO)</label>
+          <output id="calc-rate-out" class="num">7,2%</output>
+        </div>
+        <input id="calc-rate" type="range" min="5.0" max="9.5" step="0.1" value="7.2" />
+      </div>
+    </div>
+
+    <div class="calc-result num">
+      <span class="calc-result-label">Szacowana miesięczna rata</span>
+      <strong id="calc-monthly" class="calc-result-val">—</strong>
+      <div class="calc-result-row">
+        <span>Kwota kredytu:</span>
+        <span id="calc-loan">—</span>
+      </div>
+      <div class="calc-result-row">
+        <span>Prowizja pośrednika:</span>
+        <span style="color: var(--brass); font-weight: 700;">0 zł (kupujesz bezpośrednio)</span>
+      </div>
+      <p class="calc-disclaimer">
+        Wyliczenie poglądowe dla lokalu „{title}”. Współpracujemy z lokalnym doradcą kredytowym w Tarnowskich Górach — bezpłatnie sprawdzisz realną zdolność.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ price }}>
+  const downInput = document.getElementById('calc-down');
+  const yearsInput = document.getElementById('calc-years');
+  const rateInput = document.getElementById('calc-rate');
+  const downOut = document.getElementById('calc-down-out');
+  const yearsOut = document.getElementById('calc-years-out');
+  const rateOut = document.getElementById('calc-rate-out');
+  const monthlyEl = document.getElementById('calc-monthly');
+  const loanEl = document.getElementById('calc-loan');
+
+  const fmt = (n) => new Intl.NumberFormat('pl-PL').format(Math.round(n));
+
+  function updateCalc() {
+    const downPct = Number(downInput?.value || 20);
+    const years = Number(yearsInput?.value || 25);
+    const annualRate = Number(rateInput?.value || 7.2) / 100;
+
+    const downAmt = Math.round((price * downPct) / 100);
+    const loanAmt = Math.max(0, price - downAmt);
+    const months = years * 12;
+    const r = annualRate / 12;
+
+    const monthly =
+      r > 0
+        ? (loanAmt * (r * Math.pow(1 + r, months))) / (Math.pow(1 + r, months) - 1)
+        : loanAmt / months;
+
+    if (downOut) downOut.textContent = `${downPct}% (${fmt(downAmt)} zł)`;
+    if (yearsOut) yearsOut.textContent = `${years} lat`;
+    if (rateOut) rateOut.textContent = `${(annualRate * 100).toFixed(1).replace('.', ',')}%`;
+    if (monthlyEl) monthlyEl.textContent = `${fmt(monthly)} zł / msc`;
+    if (loanEl) loanEl.textContent = `${fmt(loanAmt)} zł`;
+  }
+
+  downInput?.addEventListener('input', updateCalc);
+  yearsInput?.addEventListener('input', updateCalc);
+  rateInput?.addEventListener('input', updateCalc);
+  updateCalc();
+</script>
+
+<style>
+  .calc-box {
+    background-color: var(--bg-dark);
+    color: var(--ink-on-dark);
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-dark);
+  }
+
+  .calc-top {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border-dark-soft);
+    margin-bottom: 1.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .calc-top {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .calc-title {
+    font-size: var(--text-xl);
+    margin-top: 0.65rem;
+    color: var(--ink-on-dark);
+  }
+
+  .calc-saving {
+    padding: 0.85rem 1.15rem;
+    background-color: var(--bg-dark-elevated);
+    border-left: 2px solid var(--brass);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .calc-saving span {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .calc-saving strong {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    color: var(--brass);
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .calc-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+    }
+  }
+
+  .calc-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .calc-slider-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: var(--text-sm);
+    margin-bottom: 0.5rem;
+  }
+
+  .calc-slider-head label {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .calc-slider-head output {
+    font-weight: 700;
+    color: var(--ink-on-dark);
+  }
+
+  .calc-controls input[type='range'] {
+    width: 100%;
+    accent-color: var(--brick);
+    cursor: pointer;
+  }
+
+  .calc-result {
+    background-color: var(--bg-dark-elevated);
+    border: 1px solid var(--border-dark);
+    padding: 1.5rem;
+    border-radius: var(--radius-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .calc-result-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .calc-result-val {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+    color: var(--ink-on-dark);
+    line-height: 1.1;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border-dark-soft);
+  }
+
+  .calc-result-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: var(--text-xs);
+    color: var(--ink-on-dark-muted);
+  }
+
+  .calc-disclaimer {
+    font-size: 0.75rem;
+    color: var(--ink-on-dark-muted);
+    opacity: 0.82;
+    padding-top: 0.5rem;
+    line-height: 1.5;
+  }
+</style>

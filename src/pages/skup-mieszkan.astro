@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { SITE_CONFIG } from '../config/site';
+
+const breadcrumbs = [
+  { name: 'Strona główna', url: '/' },
+  { name: 'Skup mieszkań Tarnowskie Góry', url: '/skup-mieszkan' },
+];
+
+const skupSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Bezpośredni zakup mieszkań do remontu w Tarnowskich Górach — Lofcik Studio',
+  provider: {
+    '@type': 'RealEstateAgent',
+    name: SITE_CONFIG.legalName,
+    telephone: SITE_CONFIG.contact.phoneDisplay,
+  },
+  areaServed: [
+    'Tarnowskie Góry',
+    'Radzionków',
+    'Miasteczko Śląskie',
+    'Świerklaniec',
+    'Zbrosławice',
+    'Nakło Śląskie',
+    'Powiat tarnogórski',
+  ],
+  description:
+    'Bezpośredni zakup mieszkań do remontu, po rodzinie lub ze skomplikowanym stanem prawnym w Tarnowskich Górach i powiecie tarnogórskim bez pośredników.',
+};
+---
+
+<BaseLayout
+  title="Skup mieszkań do remontu Tarnowskie Góry — Bezpośrednio i spokojnie"
+  description="Chcesz sprzedać mieszkanie do remontu lub ze spadku w Tarnowskich Górach, Radzionkowie lub Świerklańcu bez agencji i prowizji? Lofcik Studio kupi Twój lokal bezpośrednio na uczciwych warunkach."
+  breadcrumbs={breadcrumbs}
+  customSchema={skupSchema}
+>
+  <section class="section surface-dark skup-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Strona główna</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>Skup mieszkań</span>
+      </nav>
+      <span class="eyebrow">Zakup bezpośredni &middot; Bez pośredników</span>
+      <h1 class="skup-h1">Szukamy mieszkań do remontu w Tarnowskich Górach i okolicy</h1>
+      <p class="skup-lead">
+        Jesteśmy lokalną pracownią, która kupuje mieszkania z potencjałem, remontuje je i daje im drugie życie. Jeśli chcesz sprzedać lokal spokojnie, bez wystawiania ogłoszeń i płacenia prowizji agencji — porozmawiajmy.
+      </p>
+      <div class="skup-cta-row">
+        <a href="#wycena" class="btn btn-primary">Opisz mieszkanie do wyceny &darr;</a>
+        <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-dark num">
+          Zadzwoń: {SITE_CONFIG.contact.phoneDisplay}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-light">
+    <div class="container">
+      <div class="skup-profiles">
+        <article class="skup-card">
+          <span class="skup-num num">01</span>
+          <h2>Lokale do generalnego remontu</h2>
+          <p>
+            Mieszkania 1-, 2-, 3- i 4-pokojowe w blokach oraz kamienicach w Tarnowskich Górach, Radzionkowie, Nakle Śląskim, Świerklańcu, Piekarach i Bytomiu — w oryginalnym stanie z dawnych lat.
+          </p>
+        </article>
+        <article class="skup-card">
+          <span class="skup-num num">02</span>
+          <h2>Mieszkania ze spadku lub stojące puste</h2>
+          <p>
+            Nie musisz opróżniać lokalu ze starych mebli ani organizować remontu na odległość. Kupujemy mieszkanie w obecnym stanie i bierzemy logistykę na siebie.
+          </p>
+        </article>
+        <article class="skup-card">
+          <span class="skup-num num">03</span>
+          <h2>Dla osób ceniących spokój i dyskrecję</h2>
+          <p>
+            Bez dziesiątek telefonów od pośredników i codziennego oprowadzania obcych osób. Rozmawiasz po sąsiedzku bezpośrednio z właścicielem firmy.
+          </p>
+        </article>
+      </div>
+
+      <div id="wycena" class="skup-form-grid">
+        <div class="skup-form-copy">
+          <span class="eyebrow">Niezobowiązująca wycena</span>
+          <h2>Zostaw krótki opis swojego mieszkania</h2>
+          <p>
+            Oddzwonimy, dopytamy o szczegóły i umówimy się na spokojne obejrzenie lokalu. Po spotkaniu dostaniesz konkretną propozycję cenową i czas na przemyślenie — bez żadnej presji.
+          </p>
+          <div class="skup-direct-box">
+            <span>Wolisz porozmawiać od razu?</span>
+            <a href={SITE_CONFIG.contact.phoneHref} class="num">{SITE_CONFIG.contact.phoneDisplay}</a>
+            <small>{SITE_CONFIG.contact.hours}</small>
+          </div>
+        </div>
+
+        <div class="skup-form-box">
+          <LeadForm formId="buyout-valuation-form" mode="buyout" submitLabel="Wyślij zgłoszenie do wyceny" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .skup-hero {
+    padding-block: clamp(3rem, 6vw, 4.75rem);
+  }
+
+  .skup-h1 {
+    font-size: var(--text-3xl);
+    margin-top: 0.9rem;
+    max-width: 24ch;
+  }
+
+  .skup-lead {
+    margin-top: 1rem;
+    color: var(--ink-on-dark-muted);
+    font-size: var(--text-lg);
+    max-width: 56ch;
+  }
+
+  .skup-cta-row {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .skup-profiles {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  @media (min-width: 900px) {
+    .skup-profiles {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .skup-card {
+    padding: 2rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .skup-num {
+    font-family: var(--font-display);
+    font-size: 1.85rem;
+    color: var(--brick-deep);
+    line-height: 1;
+  }
+
+  .skup-card h2 {
+    font-size: var(--text-xl);
+  }
+
+  .skup-card p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+  }
+
+  .skup-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .skup-form-grid {
+      grid-template-columns: 0.85fr 1.15fr;
+    }
+  }
+
+  .skup-form-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .skup-form-copy h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .skup-form-copy p {
+    color: var(--ink-on-light-muted);
+  }
+
+  .skup-direct-box {
+    margin-top: 0.75rem;
+    padding: 1.35rem 1.5rem;
+    background-color: var(--bg-dark);
+    color: var(--ink-on-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .skup-direct-box span {
+    font-size: var(--text-xs);
+    color: var(--brass);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+  }
+
+  .skup-direct-box a {
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    color: var(--ink-on-dark);
+  }
+
+  .skup-direct-box small {
+    font-size: var(--text-xs);
+    color: var(--ink-on-dark-muted);
+  }
+
+  .skup-form-box {
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--brick);
+  }
+</style>

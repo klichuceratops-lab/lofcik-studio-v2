@@ -1,0 +1,24 @@
+{
+  "name": "lofcik-studio",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "author": "Maciej Klich",
+  "description": "Lofcik Studio Grzegorz Kuciczek — Mieszkania na sprzedaż w Tarnowskich Górach (do remontu, pod wykończenie, pod klucz) bez prowizji oraz bezpośredni skup mieszkań.",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 8080",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 8080",
+    "start": "node server.js",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "astro": "^5.1.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}

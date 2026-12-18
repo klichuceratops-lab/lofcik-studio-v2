@@ -1,0 +1,757 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PropertyCostCalculator from '../../components/PropertyCostCalculator.astro';
+import FloorPlanBreakdown from '../../components/FloorPlanBreakdown.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { getDistrictSlugByName } from '../../data/districts';
+
+export async function getStaticPaths() {
+  const properties = await getCollection('mieszkania');
+  return properties.map((property) => ({
+    params: { slug: property.slug },
+    props: { property },
+  }));
+}
+
+export interface Props {
+  property: CollectionEntry<'mieszkania'>;
+}
+
+const { property } = Astro.props;
+const { Content } = await property.render();
+
+const {
+  title,
+  subtitle,
+  status,
+  finishStandard = 'pod-klucz',
+  city,
+  district,
+  streetHint,
+  price,
+  pricePerM2,
+  area,
+  rooms,
+  floor,
+  buildingType,
+  heating,
+  adminRent,
+  ownership,
+  completionDate,
+  coverImage,
+  beforeImage,
+  gallery,
+  roomBreakdown,
+  highlights,
+  renovationScope = [],
+  toFinishScope = [],
+  includedEquipment = [],
+  nearbyPlaces,
+} = property.data;
+
+const standardInfo = SITE_CONFIG.finishStandards[finishStandard];
+const districtSlug = getDistrictSlugByName(district);
+const fmt = (n: number) => new Intl.NumberFormat('pl-PL').format(n);
+
+const statusLabels: Record<typeof status, string> = {
+  dostepne: 'Dostępne od zaraz',
+  'w-przygotowaniu': 'W przygotowaniu — możliwość rezerwacji',
+  rezerwacja: 'Zarezerwowane',
+  sprzedane: 'Zrealizowane i sprzedane',
+};
+
+const breadcrumbs = [
+  { name: 'Strona główna', url: '/' },
+  { name: 'Mieszkania na sprzedaż', url: '/mieszkania' },
+  { name: `${district} (${area} m²)`, url: `/mieszkania/${property.slug}` },
+];
+
+const realEstateSchema = {
+  '@context': 'https://schema.org',
+  '@type': ['RealEstateListing', 'Product'],
+  name: `${title} (${area} m², ${rooms} pokoje) — ${city}, ${district}`,
+  description: `${subtitle}. Zakup bezpośredni 0% prowizji w standardzie: ${standardInfo.name}.`,
+  image: gallery.map((g) => new URL(g.url, SITE_CONFIG.url).toString()),
+  url: `${SITE_CONFIG.url}/mieszkania/${property.slug}`,
+  brand: { '@type': 'Brand', name: SITE_CONFIG.name },
+  about: {
+    '@type': 'Apartment',
+    name: title,
+    numberOfRooms: rooms,
+    floorSize: { '@type': 'QuantitativeValue', value: area, unitCode: 'MTK' },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: city,
+      addressRegion: 'śląskie',
+      streetAddress: `${district} (${streetHint})`,
+      addressCountry: 'PL',
+    },
+  },
+  offers: {
+    '@type': 'Offer',
+    price,
+    priceCurrency: 'PLN',
+    availability:
+      status === 'dostepne' || status === 'w-przygotowaniu'
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/SoldOut',
+    seller: {
+      '@type': 'RealEstateAgent',
+      name: SITE_CONFIG.legalName,
+      telephone: SITE_CONFIG.contact.phoneDisplay,
+    },
+  },
+};
+
+const lightboxItems = [
+  ...gallery.map((g) => ({ src: g.url, caption: `${g.room} — ${standardInfo.shortLabel}` })),
+  ...(beforeImage && finishStandard !== 'do-remontu'
+    ? [{ src: beforeImage, caption: 'Stan przed remontem (archiwum Lofcik Studio)' }]
+    : []),
+];
+---
+
+<BaseLayout
+  title={`${title} (${area} m², ${rooms} pok.)`}
+  description={`${subtitle}. Mieszkanie na sprzedaż ${city} (${district}), ${fmt(price)} zł (${fmt(pricePerM2)} zł/m²). Standard: ${standardInfo.name}. 0% prowizji.`}
+  ogImage={coverImage}
+  preloadImage={coverImage}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  customSchema={realEstateSchema}
+>
+  <section class="surface-dark prop-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Strona główna</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="/mieszkania">Mieszkania</a>
+        {districtSlug && (
+          <>
+            <span class="sep" aria-hidden="true">/</span>
+            <a href={`/dzielnice/${districtSlug}`}>{district}</a>
+          </>
+        )}
+        <span class="sep" aria-hidden="true">/</span>
+        <span>{area.toString().replace('.', ',')} m&sup2;</span>
+      </nav>
+
+      <div class="prop-head-grid">
+        <div>
+          <div class="prop-head-tags">
+            <span class={`tag tag-${status}`}>{statusLabels[status]}</span>
+            <span class={`tag tag-${finishStandard}`}>{standardInfo.name}</span>
+          </div>
+          <h1 class="prop-h1">{title}</h1>
+          <p class="prop-sub">{subtitle}</p>
+          <p class="prop-loc-line">
+            {city}, <strong>{district}</strong> ({streetHint})
+          </p>
+        </div>
+
+        <div class="prop-price-panel num">
+          <span class="prop-price-kicker">Cena bezpośrednia (0% prowizji)</span>
+          <strong class="prop-price-big">{fmt(price)} zł</strong>
+          <span class="prop-price-meta">
+            {fmt(pricePerM2)} zł/m&sup2; &middot; {standardInfo.priceNote}
+          </span>
+          <div class="prop-price-cta">
+            <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-primary" style="width: 100%;">
+              Zadzwoń: {SITE_CONFIG.contact.phoneDisplay}
+            </a>
+            <a href="/kontakt" class="btn btn-outline-dark" style="width: 100%;">
+              Umów prezentację lokalu
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editorial Gallery -->
+      <div class="gallery-grid">
+        <button
+          type="button"
+          class="gallery-main"
+          data-lightbox-open="0"
+          aria-label={`Powiększ zdjęcie: ${gallery[0]?.room || title}`}
+        >
+          <img
+            src={coverImage}
+            alt={gallery[0]?.alt || title}
+            width="1200"
+            height="900"
+            fetchpriority="high"
+            loading="eager"
+          />
+          <span class="gallery-zoom-hint">Otwórz galerię ({lightboxItems.length} zdjęć)</span>
+        </button>
+
+        <div class="gallery-thumbs">
+          {lightboxItems.slice(1, 5).map((item, idx) => (
+            <button
+              type="button"
+              class="gallery-thumb"
+              data-lightbox-open={idx + 1}
+              aria-label={`Powiększ zdjęcie: ${item.caption}`}
+            >
+              <img src={item.src} alt={item.caption} width="600" height="450" loading="lazy" />
+              <span class="gallery-thumb-cap">{item.caption}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content & Sticky Sidebar -->
+  <section class="section surface-light">
+    <div class="container prop-layout">
+      <div class="prop-main">
+        <!-- Technical Spec Grid -->
+        <dl class="tech-grid num">
+          <div><dt>Powierzchnia</dt><dd>{area.toString().replace('.', ',')} m&sup2;</dd></div>
+          <div><dt>Liczba pokoi</dt><dd>{rooms}</dd></div>
+          <div><dt>Piętro</dt><dd>{floor}</dd></div>
+          <div><dt>Budynek</dt><dd>{buildingType}</dd></div>
+          <div><dt>Ogrzewanie</dt><dd>{heating}</dd></div>
+          <div><dt>Czynsz adm.</dt><dd>{adminRent}</dd></div>
+          <div><dt>Stan prawny</dt><dd>{ownership}</dd></div>
+          <div><dt>Dostępność</dt><dd>{completionDate}</dd></div>
+        </dl>
+
+        <!-- Highlights -->
+        <div class="detail-block">
+          <h2>Najważniejsze atuty</h2>
+          <ul class="check-list">
+            {highlights.map((h) => <li>{h}</li>)}
+          </ul>
+        </div>
+
+        <!-- Editorial Markdown Description -->
+        <div class="detail-block prose">
+          <Content />
+        </div>
+
+        <!-- Floor Plan Breakdown -->
+        {roomBreakdown && roomBreakdown.length > 0 && (
+          <FloorPlanBreakdown rooms={roomBreakdown} totalArea={area} />
+        )}
+
+        <!-- Scope Lists -->
+        {renovationScope.length > 0 && (
+          <div class="detail-block">
+            <h2>Zakres wykonanych prac</h2>
+            <ul class="check-list">
+              {renovationScope.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+
+        {toFinishScope.length > 0 && (
+          <div class="detail-block">
+            <h2>Co pozostaje do własnego wykończenia (lub zlecenia nam)</h2>
+            <ul class="check-list check-list-muted">
+              {toFinishScope.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+
+        {includedEquipment.length > 0 && (
+          <div class="detail-block">
+            <h2>Wyposażenie w cenie mieszkania</h2>
+            <ul class="check-list">
+              {includedEquipment.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+
+        <!-- Interactive Mortgage Calculator -->
+        <PropertyCostCalculator price={price} title={title} />
+
+        <!-- Nearby Places -->
+        <div class="detail-block">
+          <h2>Okolica — {district}, {city}</h2>
+          <ul class="nearby-list">
+            {nearbyPlaces.map((place) => (
+              <li>
+                <span>{place.name}</span>
+                <strong class="num">{place.distance}</strong>
+              </li>
+            ))}
+          </ul>
+          {districtSlug && (
+            <p style="margin-top: 1.15rem; font-size: var(--text-sm);">
+              <a href={`/dzielnice/${districtSlug}`} style="color: var(--brick-deep); font-weight: 700;">
+                Przeczytaj nasz przewodnik o dzielnicy {district} &rarr;
+              </a>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <aside class="prop-sidebar">
+        <div class="sidebar-card">
+          <span class="eyebrow">Bezpośrednio od właściciela</span>
+          <h3>Zainteresowało Cię to mieszkanie?</h3>
+          <p>
+            Porozmawiaj bezpośrednio z Grzegorzem Kuciczkiem. Bez prowizji, bez pośredników — obejrzysz lokal w dogodnym terminie.
+          </p>
+          <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-primary num" style="width: 100%;">
+            {SITE_CONFIG.contact.phoneDisplay}
+          </a>
+          <a href={SITE_CONFIG.contact.whatsappHref} target="_blank" rel="noopener noreferrer" class="btn btn-outline-light" style="width: 100%;">
+            Napisz na WhatsApp
+          </a>
+          <a href="/kontakt" class="btn btn-dark" style="width: 100%;">
+            Formularz kontaktowy
+          </a>
+          <div class="sidebar-meta">
+            <span>{SITE_CONFIG.contact.hours}</span>
+            <span>{SITE_CONFIG.legalName} &middot; NIP {SITE_CONFIG.company.nip}</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Fullscreen Lightbox Dialog -->
+  <div id="lightbox" class="lb-backdrop" hidden role="dialog" aria-modal="true" aria-label="Galeria zdjęć mieszkania">
+    <button id="lb-close" type="button" class="lb-close" aria-label="Zamknij galerię">&times;</button>
+    <button id="lb-prev" type="button" class="lb-nav lb-prev" aria-label="Poprzednie zdjęcie">&lsaquo;</button>
+    <figure class="lb-figure">
+      <img id="lb-img" src="" alt="" />
+      <figcaption id="lb-cap"></figcaption>
+    </figure>
+    <button id="lb-next" type="button" class="lb-nav lb-next" aria-label="Następne zdjęcie">&rsaquo;</button>
+  </div>
+</BaseLayout>
+
+<script define:vars={{ lightboxItems }}>
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lb-img');
+  const lbCap = document.getElementById('lb-cap');
+  const lbClose = document.getElementById('lb-close');
+  const lbPrev = document.getElementById('lb-prev');
+  const lbNext = document.getElementById('lb-next');
+  const triggers = document.querySelectorAll('[data-lightbox-open]');
+
+  let current = 0;
+
+  function render(index) {
+    current = (index + lightboxItems.length) % lightboxItems.length;
+    const item = lightboxItems[current];
+    if (lbImg) {
+      lbImg.src = item.src;
+      lbImg.alt = item.caption;
+    }
+    if (lbCap) lbCap.textContent = `${current + 1} / ${lightboxItems.length} — ${item.caption}`;
+  }
+
+  function openLb(index) {
+    render(index);
+    if (lb) lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLb() {
+    if (lb) lb.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  triggers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openLb(Number(btn.getAttribute('data-lightbox-open') || 0));
+    });
+  });
+
+  lbClose?.addEventListener('click', closeLb);
+  lbPrev?.addEventListener('click', () => render(current - 1));
+  lbNext?.addEventListener('click', () => render(current + 1));
+
+  lb?.addEventListener('click', (e) => {
+    if (e.target === lb) closeLb();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!lb || lb.hidden) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') render(current - 1);
+    if (e.key === 'ArrowRight') render(current + 1);
+  });
+</script>
+
+<style>
+  .prop-hero {
+    padding-top: 2.5rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .prop-head-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: end;
+    margin-bottom: 2.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .prop-head-grid {
+      grid-template-columns: 1.4fr 0.75fr;
+    }
+  }
+
+  .prop-head-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .prop-h1 {
+    font-size: var(--text-3xl);
+    color: var(--ink-on-dark);
+    line-height: 1.08;
+  }
+
+  .prop-sub {
+    margin-top: 0.85rem;
+    color: var(--ink-on-dark-muted);
+    font-size: var(--text-base);
+    max-width: 60ch;
+  }
+
+  .prop-loc-line {
+    margin-top: 0.75rem;
+    font-size: var(--text-sm);
+    color: var(--brass);
+  }
+
+  .prop-price-panel {
+    background-color: var(--bg-dark-elevated);
+    border: 1px solid var(--border-dark);
+    padding: 1.5rem;
+    border-radius: var(--radius-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .prop-price-kicker {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--brass);
+    font-weight: 700;
+  }
+
+  .prop-price-big {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3vw, 2.45rem);
+    color: var(--ink-on-dark);
+    line-height: 1.05;
+  }
+
+  .prop-price-meta {
+    font-size: var(--text-xs);
+    color: var(--ink-on-dark-muted);
+  }
+
+  .prop-price-cta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+  }
+
+  /* Gallery */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 900px) {
+    .gallery-grid {
+      grid-template-columns: 1.45fr 0.85fr;
+    }
+  }
+
+  .gallery-main {
+    position: relative;
+    padding: 0;
+    border: 1px solid var(--border-dark);
+    background: var(--bg-dark-elevated);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms var(--ease-architectural);
+  }
+
+  .gallery-main:hover img {
+    transform: scale(1.03);
+  }
+
+  .gallery-zoom-hint {
+    position: absolute;
+    bottom: 1rem;
+    right: 1rem;
+    padding: 0.45rem 0.85rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    background: hsla(30 6% 7% / 0.85);
+    color: var(--ink-on-dark);
+    border: 1px solid var(--border-dark);
+    backdrop-filter: blur(8px);
+  }
+
+  .gallery-thumbs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 0.75rem;
+    height: 100%;
+  }
+
+  .gallery-thumb {
+    position: relative;
+    padding: 0;
+    border: 1px solid var(--border-dark);
+    background: var(--bg-dark-elevated);
+    min-height: 9rem;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 400ms var(--ease-architectural);
+  }
+
+  .gallery-thumb:hover img {
+    transform: scale(1.05);
+  }
+
+  .gallery-thumb-cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ink-on-dark);
+    background: linear-gradient(to top, rgba(17, 16, 15, 0.9), transparent);
+    text-align: left;
+  }
+
+  /* Main layout */
+  .prop-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .prop-layout {
+      grid-template-columns: 1.55fr 0.75fr;
+    }
+  }
+
+  .prop-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    margin: 0;
+  }
+
+  @media (min-width: 640px) {
+    .tech-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .tech-grid dt {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-on-light-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .tech-grid dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink-on-light);
+  }
+
+  .detail-block h2 {
+    font-size: var(--text-xl);
+    margin-bottom: 1.15rem;
+  }
+
+  .check-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    font-size: var(--text-sm);
+    color: var(--ink-on-light);
+  }
+
+  .check-list li {
+    padding-left: 1.4rem;
+    position: relative;
+  }
+
+  .check-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62rem;
+    width: 0.6rem;
+    height: 2px;
+    background-color: var(--brick);
+  }
+
+  .check-list-muted {
+    color: var(--ink-on-light-muted);
+  }
+
+  .nearby-list {
+    list-style: none;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .nearby-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border-light);
+    font-size: var(--text-sm);
+  }
+
+  .prop-sidebar {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .sidebar-card {
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--brick);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .sidebar-card h3 {
+    font-size: var(--text-xl);
+  }
+
+  .sidebar-card p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+  }
+
+  .sidebar-meta {
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+  }
+
+  /* Lightbox */
+  .lb-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(12, 11, 10, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .lb-backdrop[hidden] {
+    display: none;
+  }
+
+  .lb-figure {
+    margin: 0;
+    max-width: 90vw;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .lb-figure img {
+    max-height: 76vh;
+    max-width: 86vw;
+    object-fit: contain;
+    border: 1px solid var(--border-dark);
+  }
+
+  .lb-figure figcaption {
+    color: var(--ink-on-dark-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  .lb-close,
+  .lb-nav {
+    position: fixed;
+    background: var(--bg-dark-elevated);
+    border: 1px solid var(--border-dark);
+    color: var(--ink-on-dark);
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .lb-close {
+    top: 1.25rem;
+    right: 1.25rem;
+  }
+
+  .lb-prev {
+    left: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .lb-next {
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+</style>

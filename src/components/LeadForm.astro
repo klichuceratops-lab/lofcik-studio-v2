@@ -1,0 +1,272 @@
+---
+import { SITE_CONFIG } from '../config/site';
+
+export interface Props {
+  formId: string;
+  mode?: 'contact' | 'buyout';
+  defaultTopic?: string;
+  submitLabel?: string;
+}
+
+const {
+  formId,
+  mode = 'contact',
+  defaultTopic = 'Prezentacja mieszkania',
+  submitLabel = 'Wyślij wiadomość',
+} = Astro.props;
+
+const web3Key = SITE_CONFIG.contact.web3formsKey;
+const targetEmail = SITE_CONFIG.contact.email;
+---
+
+<form id={formId} class="lead-form" data-web3-key={web3Key} data-fallback-email={targetEmail} novalidate>
+  <!-- Antyspam honeypot -->
+  <input type="text" name="botcheck" tabindex="-1" autocomplete="off" style="display:none;" />
+
+  <div class="lead-row-2">
+    <div class="field-group">
+      <label class="field-label" for={`${formId}-name`}>Imię i nazwisko *</label>
+      <input id={`${formId}-name`} name="name" type="text" required placeholder="np. Anna Nowak" class="field-input" />
+    </div>
+    <div class="field-group">
+      <label class="field-label" for={`${formId}-phone`}>Numer telefonu *</label>
+      <input id={`${formId}-phone`} name="phone" type="tel" required placeholder="+48 ___ ___ ___" class="field-input" />
+    </div>
+  </div>
+
+  {mode === 'buyout' ? (
+    <div class="lead-row-2">
+      <div class="field-group">
+        <label class="field-label" for={`${formId}-location`}>Dzielnica / miejscowość *</label>
+        <input
+          id={`${formId}-location`}
+          name="location"
+          type="text"
+          required
+          placeholder="np. Osada Jana, Śródmieście, Radzionków"
+          class="field-input"
+        />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for={`${formId}-condition`}>Stan mieszkania</label>
+        <select id={`${formId}-condition`} name="condition" class="field-select">
+          <option value="Do generalnego remontu">Do generalnego remontu</option>
+          <option value="Do odświeżenia / starszy standard">Do odświeżenia / starszy standard</option>
+          <option value="Mieszkanie ze spadku / ze starymi meblami">Ze spadku / ze starymi meblami</option>
+          <option value="Trudny stan prawny lub zadłużenie">Trudny stan prawny / zadłużenie</option>
+        </select>
+      </div>
+    </div>
+  ) : (
+    <div class="lead-row-2">
+      <div class="field-group">
+        <label class="field-label" for={`${formId}-email`}>Adres e-mail (opcjonalnie)</label>
+        <input id={`${formId}-email`} name="email" type="email" placeholder="jan@przyklad.pl" class="field-input" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for={`${formId}-topic`}>Temat rozmowy</label>
+        <select id={`${formId}-topic`} name="topic" class="field-select">
+          <option value="Prezentacja mieszkania" selected={defaultTopic === 'Prezentacja mieszkania'}>
+            Umówienie prezentacji mieszkania
+          </option>
+          <option value="Rezerwacja przedpremierowa" selected={defaultTopic === 'Rezerwacja przedpremierowa'}>
+            Rezerwacja lokalu w przygotowaniu
+          </option>
+          <option value="Sprzedaż mieszkania do remontu" selected={defaultTopic === 'Sprzedaż mieszkania do remontu'}>
+            Chcę sprzedać mieszkanie do remontu
+          </option>
+          <option value="Inne pytanie">Inne pytanie</option>
+        </select>
+      </div>
+    </div>
+  )}
+
+  <div class="field-group">
+    <label class="field-label" for={`${formId}-message`}>
+      {mode === 'buyout' ? 'Krótki opis (metraż, piętro, oczekiwania)' : 'Wiadomość *'}
+    </label>
+    <textarea
+      id={`${formId}-message`}
+      name="message"
+      required={mode !== 'buyout'}
+      placeholder={
+        mode === 'buyout'
+          ? 'np. M3, ok. 52 m², 2. piętro, ogrzewanie miejskie, do remontu...'
+          : 'Napisz, które mieszkanie Cię interesuje i w jakich godzinach najwygodniej oddzwonić.'
+      }
+      class="field-textarea"
+    ></textarea>
+  </div>
+
+  <label class="lead-consent">
+    <input type="checkbox" name="consent" required />
+    <span>
+      Wyrażam zgodę na kontakt zwrotny w sprawie zapytania zgodnie z
+      <a href="/polityka-prywatnosci">Polityką prywatności (RODO)</a>.
+    </span>
+  </label>
+
+  <div class="lead-submit-row">
+    <button type="submit" class="btn btn-primary">{submitLabel}</button>
+    <span class="lead-note">Odpowiadamy zwykle tego samego dnia.</span>
+  </div>
+
+  <div class="lead-feedback" role="status" aria-live="polite" hidden></div>
+</form>
+
+<script define:vars={{ formId }}>
+  const form = document.getElementById(formId);
+  if (form) {
+    const feedback = form.querySelector('.lead-feedback');
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const data = new FormData(form);
+      if (data.get('botcheck')) return;
+
+      const web3Key = form.getAttribute('data-web3-key');
+      const fallbackEmail = form.getAttribute('data-fallback-email') || 'kontakt@lofcikstudio.pl';
+
+      if (submitBtn) submitBtn.setAttribute('disabled', 'true');
+
+      try {
+        if (web3Key) {
+          data.append('access_key', web3Key);
+          data.append('subject', `Nowe zapytanie ze strony Lofcik Studio (${data.get('name')})`);
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            body: data,
+          });
+          if (!res.ok) throw new Error('Network error');
+          if (feedback) {
+            feedback.hidden = false;
+            feedback.className = 'lead-feedback is-success';
+            feedback.textContent =
+              'Dziękujemy! Wiadomość została wysłana — oddzwonimy lub odpiszemy najszybciej jak to możliwe.';
+          }
+          form.reset();
+        } else {
+          // Tryb demonstracyjny / brak klucza Web3Forms: czytelne potwierdzenie + gotowy link mailto
+          const summary = [
+            `Imię: ${data.get('name') || ''}`,
+            `Telefon: ${data.get('phone') || ''}`,
+            data.get('location') ? `Lokalizacja: ${data.get('location')}` : '',
+            data.get('condition') ? `Stan: ${data.get('condition')}` : '',
+            data.get('topic') ? `Temat: ${data.get('topic')}` : '',
+            `Wiadomość: ${data.get('message') || ''}`,
+          ]
+            .filter(Boolean)
+            .join('\n');
+
+          if (feedback) {
+            feedback.hidden = false;
+            feedback.className = 'lead-feedback is-success';
+            feedback.innerHTML = `Zgłoszenie przyjęte. Aby wysłać je również bezpośrednio ze swojej poczty, kliknij <a href="mailto:${fallbackEmail}?subject=${encodeURIComponent('Zapytanie — Lofcik Studio')}&body=${encodeURIComponent(summary)}" style="text-decoration:underline;font-weight:700;">otwórz wiadomość e-mail</a> lub zadzwoń bezpośrednio.`;
+          }
+          form.reset();
+        }
+      } catch {
+        if (feedback) {
+          feedback.hidden = false;
+          feedback.className = 'lead-feedback is-error';
+          feedback.textContent =
+            'Nie udało się wysłać formularza. Zadzwoń do nas bezpośrednio lub napisz na adres e-mail podany obok.';
+        }
+      } finally {
+        if (submitBtn) submitBtn.removeAttribute('disabled');
+      }
+    });
+  }
+</script>
+
+<style>
+  .lead-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .lead-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .lead-row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .lead-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    cursor: pointer;
+  }
+
+  .surface-dark .lead-consent,
+  .surface-dark-alt .lead-consent {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .lead-consent input {
+    margin-top: 0.2rem;
+    accent-color: var(--brick);
+  }
+
+  .lead-consent a {
+    color: var(--brick-deep);
+    text-decoration: underline;
+  }
+
+  .surface-dark .lead-consent a,
+  .surface-dark-alt .lead-consent a {
+    color: var(--brass);
+  }
+
+  .lead-submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.35rem;
+  }
+
+  .lead-note {
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+  }
+
+  .surface-dark .lead-note,
+  .surface-dark-alt .lead-note {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .lead-feedback {
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-xs);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .lead-feedback.is-success {
+    background-color: var(--sage-bg);
+    color: var(--sage);
+    border-left: 3px solid var(--sage);
+  }
+
+  .lead-feedback.is-error {
+    background-color: var(--brick-tint);
+    color: var(--brick-deep);
+    border-left: 3px solid var(--brick-deep);
+  }
+</style>

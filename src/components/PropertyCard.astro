@@ -1,0 +1,246 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { SITE_CONFIG } from '../config/site';
+import { getDistrictSlugByName } from '../data/districts';
+
+export interface Props {
+  property: CollectionEntry<'mieszkania'>;
+}
+
+const { property } = Astro.props;
+const {
+  title,
+  status,
+  finishStandard = 'pod-klucz',
+  district,
+  streetHint,
+  price,
+  pricePerM2,
+  area,
+  rooms,
+  floor,
+  coverImage,
+} = property.data;
+
+const standard = SITE_CONFIG.finishStandards[finishStandard];
+const districtSlug = getDistrictSlugByName(district);
+const fmt = (n: number) => new Intl.NumberFormat('pl-PL').format(n);
+
+const statusLabels: Record<typeof status, string> = {
+  dostepne: 'Dostępne',
+  'w-przygotowaniu': 'W przygotowaniu',
+  rezerwacja: 'Rezerwacja',
+  sprzedane: 'Sprzedane',
+};
+---
+
+<article class="prop-card" data-status={status} data-standard={finishStandard} data-district={district}>
+  <a href={`/mieszkania/${property.slug}`} class="prop-media">
+    <img
+      src={coverImage}
+      alt={`${title} — ${district}, Tarnowskie Góry`}
+      width="800"
+      height="600"
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="prop-badges">
+      <span class={`tag tag-${status}`}>{statusLabels[status]}</span>
+      <span class={`tag tag-${finishStandard}`}>{standard.shortLabel}</span>
+    </div>
+  </a>
+
+  <div class="prop-body">
+    <div class="prop-location">
+      {districtSlug ? (
+        <a href={`/dzielnice/${districtSlug}`} class="prop-district-link">{district}</a>
+      ) : (
+        <span>{district}</span>
+      )}
+      <span aria-hidden="true">&middot;</span>
+      <span>{streetHint}</span>
+    </div>
+
+    <h3 class="prop-title">
+      <a href={`/mieszkania/${property.slug}`}>{title}</a>
+    </h3>
+
+    <dl class="prop-specs num">
+      <div>
+        <dt>Metraż</dt>
+        <dd>{area.toString().replace('.', ',')} m&sup2;</dd>
+      </div>
+      <div>
+        <dt>Pokoje</dt>
+        <dd>{rooms} pok.</dd>
+      </div>
+      <div>
+        <dt>Piętro</dt>
+        <dd>{floor}</dd>
+      </div>
+    </dl>
+
+    <div class="prop-footer">
+      <div class="prop-price-wrap num">
+        <span class="prop-price">{fmt(price)} zł</span>
+        <span class="prop-ppm">{fmt(pricePerM2)} zł/m&sup2; &middot; 0% prowizji</span>
+      </div>
+      <a href={`/mieszkania/${property.slug}`} class="prop-more" aria-label={`Zobacz szczegóły: ${title}`}>
+        Szczegóły &rarr;
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .prop-card {
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition:
+      transform var(--dur-base) var(--ease-architectural),
+      box-shadow var(--dur-base) var(--ease-architectural),
+      border-color var(--dur-fast) ease;
+  }
+
+  .prop-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--ink-on-light-muted);
+  }
+
+  .prop-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: var(--bg-dark-elevated);
+    display: block;
+  }
+
+  .prop-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms var(--ease-architectural);
+  }
+
+  .prop-card:hover .prop-media img {
+    transform: scale(1.04);
+  }
+
+  .prop-badges {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    right: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .prop-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.9rem;
+  }
+
+  .prop-location {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    font-weight: 600;
+  }
+
+  .prop-district-link {
+    color: var(--brick-deep);
+    font-weight: 700;
+  }
+
+  .prop-district-link:hover {
+    text-decoration: underline;
+  }
+
+  .prop-title {
+    font-size: var(--text-xl);
+    line-height: 1.22;
+    color: var(--ink-on-light);
+  }
+
+  .prop-title a:hover {
+    color: var(--brick-deep);
+  }
+
+  .prop-specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    margin: 0;
+  }
+
+  .prop-specs dt {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-on-light-muted);
+    font-weight: 600;
+  }
+
+  .prop-specs dd {
+    margin: 0.2rem 0 0;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink-on-light);
+  }
+
+  .prop-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.25rem;
+  }
+
+  .prop-price-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .prop-price {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--ink-on-light);
+  }
+
+  .prop-ppm {
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    margin-top: 0.2rem;
+  }
+
+  .prop-more {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--brick-deep);
+    white-space: nowrap;
+    transition: transform var(--dur-fast) ease;
+  }
+
+  .prop-card:hover .prop-more {
+    transform: translateX(3px);
+  }
+</style>

@@ -1,0 +1,202 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import BuyoutBanner from '../../components/BuyoutBanner.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { DISTRICTS_SEO } from '../../data/districts';
+
+const allProperties = (await getCollection('mieszkania')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const breadcrumbs = [
+  { name: 'Strona główna', url: '/' },
+  { name: 'Mieszkania na sprzedaż', url: '/mieszkania' },
+];
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Katalog mieszkań na sprzedaż w Tarnowskich Górach — Lofcik Studio',
+  itemListElement: allProperties.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: `${SITE_CONFIG.url}/mieszkania/${p.slug}`,
+    name: p.data.title,
+  })),
+};
+---
+
+<BaseLayout
+  title="Mieszkania na sprzedaż Tarnowskie Góry — Katalog ofert 0% prowizji"
+  description="Przeglądaj wszystkie aktualne i zrealizowane mieszkania Lofcik Studio w Tarnowskich Górach. Filtruj według standardu (pod klucz, pod wykończenie, do remontu) oraz dzielnicy."
+  breadcrumbs={breadcrumbs}
+  customSchema={itemListSchema}
+>
+  <section class="section surface-dark catalog-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Strona główna</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>Mieszkania na sprzedaż</span>
+      </nav>
+      <span class="eyebrow">Katalog bezpośredni &middot; 0% prowizji</span>
+      <h1 class="catalog-title">Mieszkania na sprzedaż w Tarnowskich Górach</h1>
+      <p class="catalog-lead">
+        Wybierz interesujący Cię standard wykończenia, status lub dzielnicę. Wszystkie lokale sprzedajemy bezpośrednio jako właściciel.
+      </p>
+    </div>
+  </section>
+
+  <section class="section surface-light">
+    <div class="container">
+      <div class="cat-filters">
+        <div class="cat-filter-group">
+          <label for="cat-standard">Standard wykończenia</label>
+          <select id="cat-standard" class="field-select">
+            <option value="all">Wszystkie standardy</option>
+            <option value="pod-klucz">Gotowe pod klucz</option>
+            <option value="pod-wykonczenie">Stan pod wykończenie</option>
+            <option value="do-remontu">Stan wyjściowy (do remontu)</option>
+          </select>
+        </div>
+        <div class="cat-filter-group">
+          <label for="cat-status">Status</label>
+          <select id="cat-status" class="field-select">
+            <option value="all">Wszystkie statusy</option>
+            <option value="dostepne">Dostępne od zaraz</option>
+            <option value="w-przygotowaniu">W przygotowaniu</option>
+            <option value="sprzedane">Zrealizowane</option>
+          </select>
+        </div>
+        <div class="cat-filter-group">
+          <label for="cat-district">Dzielnica</label>
+          <select id="cat-district" class="field-select">
+            <option value="all">Wszystkie dzielnice</option>
+            {DISTRICTS_SEO.map((d) => (
+              <option value={d.matchName}>{d.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div id="cat-grid" class="cat-grid">
+        {allProperties.map((property) => (
+          <PropertyCard property={property} />
+        ))}
+      </div>
+
+      <p id="cat-empty" class="cat-empty" hidden>
+        Nie znaleziono mieszkań dla wybranych filtrów. Wyczyść kryteria lub skontaktuj się z nami — sprawdzimy lokale w przygotowaniu.
+      </p>
+    </div>
+  </section>
+
+  <BuyoutBanner />
+</BaseLayout>
+
+<script>
+  const stdSel = document.getElementById('cat-standard') as HTMLSelectElement | null;
+  const statusSel = document.getElementById('cat-status') as HTMLSelectElement | null;
+  const distSel = document.getElementById('cat-district') as HTMLSelectElement | null;
+  const cards = document.querySelectorAll('#cat-grid .prop-card');
+  const emptyMsg = document.getElementById('cat-empty');
+
+  const params = new URLSearchParams(window.location.search);
+  if (stdSel && params.get('standard')) stdSel.value = params.get('standard')!;
+  if (statusSel && params.get('status')) statusSel.value = params.get('status')!;
+  if (distSel && params.get('dzielnica')) distSel.value = params.get('dzielnica')!;
+
+  function apply() {
+    const std = stdSel?.value || 'all';
+    const st = statusSel?.value || 'all';
+    const dist = distSel?.value || 'all';
+
+    let shown = 0;
+    cards.forEach((c) => {
+      const el = c as HTMLElement;
+      const ok =
+        (std === 'all' || el.dataset.standard === std) &&
+        (st === 'all' || el.dataset.status === st) &&
+        (dist === 'all' || el.dataset.district === dist);
+      el.hidden = !ok;
+      if (ok) shown++;
+    });
+
+    if (emptyMsg) emptyMsg.hidden = shown > 0;
+  }
+
+  stdSel?.addEventListener('change', apply);
+  statusSel?.addEventListener('change', apply);
+  distSel?.addEventListener('change', apply);
+  apply();
+</script>
+
+<style>
+  .catalog-hero {
+    padding-block: clamp(3rem, 6vw, 4.75rem);
+  }
+
+  .catalog-title {
+    font-size: var(--text-3xl);
+    margin-top: 0.9rem;
+    max-width: 24ch;
+  }
+
+  .catalog-lead {
+    margin-top: 1rem;
+    color: var(--ink-on-dark-muted);
+    max-width: 56ch;
+  }
+
+  .cat-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1.25rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    margin-bottom: 2.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .cat-filters {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .cat-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .cat-filter-group label {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-on-light-muted);
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .cat-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .cat-empty {
+    text-align: center;
+    padding: 2.5rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    color: var(--ink-on-light-muted);
+  }
+</style>

@@ -1,0 +1,375 @@
+---
+const cases = [
+  {
+    id: 'osada-jana',
+    label: 'Osada Jana · M3 (51,4 m²)',
+    before: '/images/osada-jana-before.webp',
+    after: '/images/osada-jana-after.webp',
+    duration: '7 tygodni prac',
+    scope: 'Nowa elektryka 3-fazowa, hydraulika, jodełka winylowa, kuchnia od stolarza i pełne umeblowanie.',
+    href: '/mieszkania/osada-jana-sloneczne-m3-pod-klucz',
+  },
+  {
+    id: 'srodmiescie',
+    label: 'Śródmieście · Loft w kamienicy (62 m²)',
+    before: '/images/osada-jana-before.webp',
+    after: '/images/hero-loft.webp',
+    duration: '10 tygodni prac',
+    scope: 'Odsłonięta 100-letnia cegła, ogrzewanie podłogowe, przeszklenia ze stali i grafitowa kuchnia z wyspą.',
+    href: '/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze',
+  },
+];
+---
+
+<section id="przed-i-po" class="section surface-dark">
+  <div class="container">
+    <div class="ba-header">
+      <div class="ba-header-copy">
+        <span class="eyebrow">Realne metamorfozy</span>
+        <h2 class="ba-heading">Od stanu z lat 80. po wnętrze pod klucz</h2>
+        <p class="ba-lead">
+          Przesuń suwak, aby zobaczyć różnicę. Każde mieszkanie przechodzi pełną wymianę instalacji, równanie ścian i autorskie wykończenie stolarskie — nie malujemy po starych problemach.
+        </p>
+      </div>
+
+      <div class="ba-tabs" role="tablist" aria-label="Wybierz realizację przed i po">
+        {cases.map((item, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            class:list={['ba-tab', idx === 0 && 'is-active']}
+            data-ba-index={idx}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="ba-stage-grid">
+      <div
+        id="ba-slider"
+        class="ba-viewport"
+        role="group"
+        aria-label="Porównanie zdjęcia przed i po remoncie"
+      >
+        <img
+          id="ba-after-img"
+          src={cases[0].after}
+          alt="Wnętrze po generalnym remoncie — Lofcik Studio"
+          width="1152"
+          height="864"
+          loading="lazy"
+          class="ba-img"
+        />
+
+        <div id="ba-before-layer" class="ba-before-layer" style="clip-path: inset(0 50% 0 0);">
+          <img
+            id="ba-before-img"
+            src={cases[0].before}
+            alt="Wnętrze przed remontem — stan wyjściowy"
+            width="1152"
+            height="864"
+            loading="lazy"
+            class="ba-img"
+          />
+        </div>
+
+        <span class="ba-label ba-label-left">Przed remontem</span>
+        <span class="ba-label ba-label-right">Po remoncie</span>
+
+        <div id="ba-divider" class="ba-divider" style="left: 50%;" aria-hidden="true">
+          <span class="ba-handle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5" />
+            </svg>
+          </span>
+        </div>
+
+        <input
+          id="ba-range"
+          type="range"
+          min="5"
+          max="95"
+          value="50"
+          aria-label="Procent widoczności zdjęcia przed remontem"
+          class="ba-range-input"
+        />
+      </div>
+
+      <aside class="ba-meta">
+        <div class="ba-meta-item">
+          <span class="ba-meta-kicker">Czas realizacji</span>
+          <strong id="ba-duration">{cases[0].duration}</strong>
+        </div>
+        <div class="ba-meta-item">
+          <span class="ba-meta-kicker">Zakres prac technicznych</span>
+          <p id="ba-scope">{cases[0].scope}</p>
+        </div>
+        <div class="ba-meta-item">
+          <span class="ba-meta-kicker">Dokumentacja ukrytych prac</span>
+          <p>
+            Przed zamknięciem ścian fotografujemy cały przebieg nowej elektryki i hydrauliki — zdjęcia przekazujemy kupującemu przy odbiorze.
+          </p>
+        </div>
+        <a id="ba-link" href={cases[0].href} class="btn btn-primary" style="width: 100%; margin-top: auto;">
+          Zobacz kartę tego lokalu &rarr;
+        </a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ cases }}>
+  const range = document.getElementById('ba-range');
+  const beforeLayer = document.getElementById('ba-before-layer');
+  const divider = document.getElementById('ba-divider');
+  const beforeImg = document.getElementById('ba-before-img');
+  const afterImg = document.getElementById('ba-after-img');
+  const durationEl = document.getElementById('ba-duration');
+  const scopeEl = document.getElementById('ba-scope');
+  const linkEl = document.getElementById('ba-link');
+  const tabs = document.querySelectorAll('.ba-tab');
+
+  function setPosition(val) {
+    const pct = Math.min(95, Math.max(5, Number(val)));
+    if (beforeLayer) beforeLayer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    if (divider) divider.style.left = `${pct}%`;
+  }
+
+  range?.addEventListener('input', (e) => {
+    setPosition(e.target.value);
+  });
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const idx = Number(tab.getAttribute('data-ba-index'));
+      const item = cases[idx];
+      if (!item) return;
+
+      tabs.forEach((t) => {
+        t.classList.remove('is-active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('is-active');
+      tab.setAttribute('aria-selected', 'true');
+
+      if (beforeImg) beforeImg.src = item.before;
+      if (afterImg) afterImg.src = item.after;
+      if (durationEl) durationEl.textContent = item.duration;
+      if (scopeEl) scopeEl.textContent = item.scope;
+      if (linkEl) linkEl.setAttribute('href', item.href);
+      if (range) {
+        range.value = '50';
+        setPosition(50);
+      }
+    });
+  });
+</script>
+
+<style>
+  .ba-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .ba-header {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .ba-header-copy {
+    max-width: 40rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .ba-heading {
+    font-size: var(--text-2xl);
+    color: var(--ink-on-dark);
+  }
+
+  .ba-lead {
+    color: var(--ink-on-dark-muted);
+    font-size: var(--text-base);
+  }
+
+  .ba-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .ba-tab {
+    padding: 0.65rem 1.05rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    background: var(--bg-dark-elevated);
+    color: var(--ink-on-dark-muted);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-xs);
+    transition: all var(--dur-fast) ease;
+  }
+
+  .ba-tab:hover {
+    color: var(--ink-on-dark);
+    border-color: var(--brass);
+  }
+
+  .ba-tab.is-active {
+    background: var(--brick);
+    border-color: var(--brick);
+    color: #ffffff;
+  }
+
+  .ba-stage-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 1024px) {
+    .ba-stage-grid {
+      grid-template-columns: 1.65fr 0.85fr;
+      align-items: stretch;
+    }
+  }
+
+  .ba-viewport {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-dark);
+    background-color: var(--bg-dark-elevated);
+    user-select: none;
+    touch-action: pan-y;
+  }
+
+  .ba-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .ba-before-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .ba-label {
+    position: absolute;
+    bottom: 1rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background-color: hsla(30 6% 7% / 0.82);
+    color: var(--ink-on-dark);
+    border: 1px solid var(--border-dark-soft);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+
+  .ba-label-left {
+    left: 1rem;
+  }
+
+  .ba-label-right {
+    right: 1rem;
+    border-color: hsla(36 44% 60% / 0.5);
+    color: var(--brass);
+  }
+
+  .ba-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #ffffff;
+    transform: translateX(-50%);
+    pointer-events: none;
+    box-shadow: 0 0 18px rgba(0, 0, 0, 0.6);
+  }
+
+  .ba-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 50%;
+    background-color: var(--brick);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    border: 2px solid #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .ba-range-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 5;
+  }
+
+  .ba-meta {
+    background-color: var(--bg-dark-elevated);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-xs);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .ba-meta-item {
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--border-dark-soft);
+  }
+
+  .ba-meta-item:last-of-type {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .ba-meta-kicker {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--brass);
+    margin-bottom: 0.4rem;
+  }
+
+  .ba-meta strong {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--ink-on-dark);
+  }
+
+  .ba-meta p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-dark-muted);
+    line-height: 1.65;
+  }
+</style>

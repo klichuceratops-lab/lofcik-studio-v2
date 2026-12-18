@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+
+const breadcrumbs = [
+  { name: 'Strona główna', url: '/' },
+  { name: 'Polityka prywatności (RODO)', url: '/polityka-prywatnosci' },
+];
+---
+
+<BaseLayout
+  title="Polityka prywatności i RODO"
+  description="Zasady przetwarzania danych osobowych w serwisie Lofcik Studio Grzegorz Kuciczek zgodnie z rozporządzeniem RODO."
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section surface-dark" style="padding-block: 3.5rem;">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Strona główna</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>Polityka prywatności</span>
+      </nav>
+      <h1 style="font-size: var(--text-3xl);">Polityka prywatności i RODO</h1>
+    </div>
+  </section>
+
+  <section class="section surface-light">
+    <div class="container prose" style="max-width: 50rem;">
+      <h3>1. Administrator danych osobowych</h3>
+      <p>
+        Administratorem danych osobowych przetwarzanych w związku z korzystaniem ze strony internetowej <strong>{SITE_CONFIG.url}</strong> jest <strong>{SITE_CONFIG.legalName}</strong>, z siedzibą przy {SITE_CONFIG.company.street}, {SITE_CONFIG.company.postalCode} {SITE_CONFIG.company.city}, NIP: {SITE_CONFIG.company.nip}, REGON: {SITE_CONFIG.company.regon}. Kontakt w sprawach ochrony danych: <a href={`mailto:${SITE_CONFIG.contact.email}`} style="color: var(--brick-deep); text-decoration: underline;">{SITE_CONFIG.contact.email}</a>.
+      </p>
+
+      <h3>2. Cel i podstawa prawna przetwarzania</h3>
+      <p>
+        Dane przekazywane dobrowolnie za pośrednictwem formularzy kontaktowych lub wyceny nieruchomości (imię, numer telefonu, adres e-mail, opis lokalu) przetwarzane są wyłącznie w celu udzielenia odpowiedzi na zapytanie, umówienia prezentacji mieszkania lub przygotowania niezobowiązującej propozycji zakupu nieruchomości (art. 6 ust. 1 lit. a oraz lit. f RODO).
+      </p>
+
+      <h3>3. Czas przechowywania i odbiorcy danych</h3>
+      <p>
+        Dane przechowywane są przez okres niezbędny do zakończenia korespondencji oraz realizacji ewentualnej transakcji. Serwis jest stroną statyczną i nie stosuje inwazyjnych plików cookies śledzących ani profilowania reklamowego.
+      </p>
+
+      <h3>4. Twoje prawa</h3>
+      <p>
+        Przysługuje Ci prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, wycofania zgody w dowolnym momencie oraz wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (UODO).
+      </p>
+    </div>
+  </section>
+</BaseLayout>

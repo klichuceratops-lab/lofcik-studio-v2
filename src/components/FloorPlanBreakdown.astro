@@ -1,0 +1,113 @@
+---
+export interface RoomItem {
+  name: string;
+  area: number;
+  note?: string;
+}
+
+export interface Props {
+  rooms: RoomItem[];
+  totalArea: number;
+}
+
+const { rooms, totalArea } = Astro.props;
+const maxArea = Math.max(...rooms.map((r) => r.area), 1);
+---
+
+<section class="fp-wrap" aria-labelledby="fp-heading">
+  <div class="fp-head">
+    <h2 id="fp-heading" class="fp-title">Rozkład pomieszczeń</h2>
+    <span class="fp-total num">Łącznie {totalArea.toString().replace('.', ',')} m&sup2;</span>
+  </div>
+
+  <ul class="fp-list">
+    {rooms.map((room) => {
+      const widthPct = Math.max(12, Math.round((room.area / maxArea) * 100));
+      return (
+        <li class="fp-row">
+          <div class="fp-row-top">
+            <span class="fp-name">
+              {room.name}
+              {room.note && <span class="fp-note"> &middot; {room.note}</span>}
+            </span>
+            <strong class="fp-area num">{room.area.toString().replace('.', ',')} m&sup2;</strong>
+          </div>
+          <div class="fp-bar-track" aria-hidden="true">
+            <div class="fp-bar-fill" style={`width: ${widthPct}%`} />
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .fp-wrap {
+    padding: 1.75rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xs);
+  }
+
+  .fp-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 1.25rem;
+  }
+
+  .fp-title {
+    font-size: var(--text-xl);
+  }
+
+  .fp-total {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--brick-deep);
+  }
+
+  .fp-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .fp-row-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: var(--text-sm);
+    margin-bottom: 0.4rem;
+  }
+
+  .fp-name {
+    font-weight: 600;
+    color: var(--ink-on-light);
+  }
+
+  .fp-note {
+    font-weight: 400;
+    color: var(--ink-on-light-muted);
+    font-size: var(--text-xs);
+  }
+
+  .fp-area {
+    white-space: nowrap;
+    color: var(--ink-on-light);
+  }
+
+  .fp-bar-track {
+    height: 4px;
+    background-color: var(--bg-light-muted);
+    overflow: hidden;
+  }
+
+  .fp-bar-fill {
+    height: 100%;
+    background-color: var(--brick);
+  }
+</style>

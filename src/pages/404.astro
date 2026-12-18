@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Nie znaleziono strony (404)"
+  description="Strona, której szukasz, mogła zostać przeniesiona lub oferta jest już nieaktualna."
+  noindex={true}
+>
+  <section class="section surface-dark" style="min-height: 62vh; display: flex; align-items: center;">
+    <div class="container" style="max-width: 42rem;">
+      <span class="eyebrow">Błąd 404</span>
+      <h1 style="font-size: var(--text-3xl); margin-top: 1rem;">
+        Tej strony nie ma — być może mieszkanie zostało już sprzedane.
+      </h1>
+      <p style="margin-top: 1rem; color: var(--ink-on-dark-muted);">
+        Sprawdź aktualny katalog mieszkań w Tarnowskich Górach albo wróć na stronę główną.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 2rem;">
+        <a href="/mieszkania" class="btn btn-primary">Zobacz aktualne oferty &rarr;</a>
+        <a href="/" class="btn btn-outline-dark">Strona główna</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

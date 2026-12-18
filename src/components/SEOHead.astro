@@ -1,0 +1,162 @@
+---
+import { SITE_CONFIG } from '../config/site';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  preloadImage?: string;
+  breadcrumbs?: Array<{ name: string; url: string }>;
+  customSchema?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description = SITE_CONFIG.description,
+  canonical,
+  ogImage = '/images/hero-loft.webp',
+  ogType = 'website',
+  noindex = false,
+  preloadImage,
+  breadcrumbs = [],
+  customSchema,
+} = Astro.props;
+
+const fullTitle = title
+  ? `${title} | ${SITE_CONFIG.name} Tarnowskie Góry`
+  : `${SITE_CONFIG.name} Tarnowskie Góry — Mieszkania bez pośredników (0% prowizji)`;
+
+const canonicalURL = canonical || new URL(Astro.url.pathname, SITE_CONFIG.url).toString();
+const absoluteOgImage = ogImage.startsWith('http')
+  ? ogImage
+  : new URL(ogImage, SITE_CONFIG.url).toString();
+
+const localBusinessSchema = {
+  '@context': 'https://schema.org',
+  '@type': ['RealEstateAgent', 'HomeAndConstructionBusiness'],
+  '@id': `${SITE_CONFIG.url}/#organization`,
+  name: SITE_CONFIG.name,
+  legalName: SITE_CONFIG.legalName,
+  description: SITE_CONFIG.description,
+  url: SITE_CONFIG.url,
+  telephone: SITE_CONFIG.contact.phoneDisplay,
+  email: SITE_CONFIG.contact.email,
+  priceRange: '$$$',
+  taxID: SITE_CONFIG.company.nip,
+  vatID: `PL${SITE_CONFIG.company.nip}`,
+  founder: {
+    '@type': 'Person',
+    name: SITE_CONFIG.owner,
+  },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SITE_CONFIG.company.street,
+    postalCode: SITE_CONFIG.company.postalCode,
+    addressLocality: SITE_CONFIG.company.city,
+    addressRegion: SITE_CONFIG.company.region,
+    addressCountry: 'PL',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: SITE_CONFIG.company.geo.latitude,
+    longitude: SITE_CONFIG.company.geo.longitude,
+  },
+  areaServed: [
+    { '@type': 'City', name: 'Tarnowskie Góry' },
+    { '@type': 'AdministrativeArea', name: 'Powiat tarnogórski' },
+    ...SITE_CONFIG.serviceAreas.districts.map((d) => ({
+      '@type': 'Place',
+      name: `${d}, Tarnowskie Góry`,
+    })),
+    ...SITE_CONFIG.serviceAreas.nearbyTowns.map((t) => ({
+      '@type': 'City',
+      name: t,
+    })),
+  ],
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '08:00',
+      closes: '19:00',
+    },
+  ],
+  image: absoluteOgImage,
+};
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.name,
+          item: new URL(crumb.url, SITE_CONFIG.url).toString(),
+        })),
+      }
+    : null;
+
+const schemas: Array<Record<string, unknown>> = [localBusinessSchema];
+if (breadcrumbSchema) schemas.push(breadcrumbSchema);
+if (customSchema) {
+  if (Array.isArray(customSchema)) {
+    schemas.push(...customSchema);
+  } else {
+    schemas.push(customSchema);
+  }
+}
+
+const googleFontsUrl =
+  'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400&family=Manrope:wght@400;500;600;700;800&display=swap';
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalURL} />
+
+{noindex ? (
+  <meta name="robots" content="noindex, nofollow" />
+) : (
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+)}
+
+<meta name="geo.region" content="PL-24" />
+<meta name="geo.placename" content="Tarnowskie Góry" />
+<meta name="geo.position" content={`${SITE_CONFIG.company.geo.latitude};${SITE_CONFIG.company.geo.longitude}`} />
+<meta name="ICBM" content={`${SITE_CONFIG.company.geo.latitude}, ${SITE_CONFIG.company.geo.longitude}`} />
+<meta name="theme-color" content="#121110" />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:locale" content="pl_PL" />
+<meta property="og:site_name" content={SITE_CONFIG.name} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={absoluteOgImage} />
+<meta property="og:image:alt" content={fullTitle} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={absoluteOgImage} />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href={googleFontsUrl} />
+
+{preloadImage && (
+  <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+)}
+
+{schemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

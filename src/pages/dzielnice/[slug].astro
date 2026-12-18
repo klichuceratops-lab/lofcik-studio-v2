@@ -1,0 +1,397 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import BuyoutBanner from '../../components/BuyoutBanner.astro';
+import { DISTRICTS_SEO, type DistrictSEO } from '../../data/districts';
+
+export function getStaticPaths() {
+  return DISTRICTS_SEO.map((district) => ({
+    params: { slug: district.slug },
+    props: { district },
+  }));
+}
+
+export interface Props {
+  district: DistrictSEO;
+}
+
+const { district } = Astro.props;
+const allProperties = (await getCollection('mieszkania')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const districtProperties = allProperties.filter(
+  (p) => p.data.district === district.matchName
+);
+const otherDistricts = DISTRICTS_SEO.filter((d) => d.slug !== district.slug);
+
+const breadcrumbs = [
+  { name: 'Strona główna', url: '/' },
+  { name: 'Mieszkania Tarnowskie Góry', url: '/mieszkania' },
+  { name: district.name, url: `/dzielnice/${district.slug}` },
+];
+
+const districtFaqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: district.faq.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title={district.seoTitle}
+  description={district.seoDescription}
+  breadcrumbs={breadcrumbs}
+  customSchema={districtFaqSchema}
+>
+  <section class="section surface-dark dist-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Strona główna</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="/mieszkania">Mieszkania</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>{district.name}</span>
+      </nav>
+
+      <span class="eyebrow">{district.eyebrow} &middot; Tarnowskie Góry</span>
+      <h1 class="dist-h1">{district.headline}</h1>
+      <p class="dist-lead">{district.lead}</p>
+
+      <dl class="dist-stats num">
+        <div>
+          <dt>Orientacyjne ceny rynkowe</dt>
+          <dd>{district.avgPriceRange}</dd>
+        </div>
+        <div>
+          <dt>Najpopularniejsze układy</dt>
+          <dd>{district.popularLayouts}</dd>
+        </div>
+        <div>
+          <dt>Prowizja w Lofcik Studio</dt>
+          <dd>0% (bezpośrednio)</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section surface-light">
+    <div class="container">
+      <div class="dist-section-head">
+        <span class="eyebrow">Oferty w dzielnicy {district.name}</span>
+        <h2>Mieszkania Lofcik Studio — {district.name}</h2>
+      </div>
+
+      {districtProperties.length > 0 ? (
+        <div class="dist-cards">
+          {districtProperties.map((property) => (
+            <PropertyCard property={property} />
+          ))}
+          {districtProperties.length === 1 && (
+            <aside class="dist-prelaunch-card surface-dark">
+              <span class="eyebrow">Oferty przedpremierowe &middot; {district.name}</span>
+              <h3>Szukasz konkretnego metrażu w dzielnicy {district.name}?</h3>
+              <p>
+                Część naszych mieszkań w tej części Tarnowskich Gór rezerwujemy jeszcze przed publikacją na portalach. Zostaw kontakt — damy znać jako pierwszym, gdy ruszy kolejna realizacja.
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: auto; padding-top: 1rem;">
+                <a href="/kontakt" class="btn btn-primary btn-sm">Zostaw kontakt &rarr;</a>
+                <a href="/mieszkania" class="btn btn-outline-dark btn-sm">Wszystkie oferty</a>
+              </div>
+            </aside>
+          )}
+        </div>
+      ) : (
+        <div class="dist-empty">
+          <p>
+            Aktualnie nie mamy opublikowanego mieszkania w dzielnicy {district.name}, ale stale kupujemy tam nowe lokale do metamorfoz.
+          </p>
+          <a href="/kontakt" class="btn btn-primary btn-sm">Zapytaj o oferty przedpremierowe</a>
+        </div>
+      )}
+
+      <div class="dist-guide-grid">
+        <article class="dist-guide-card">
+          <h3>Charakterystyka zabudowy</h3>
+          <p>{district.buildingCharacter}</p>
+        </article>
+        <article class="dist-guide-card">
+          <h3>Ogrzewanie i koszty utrzymania</h3>
+          <p>{district.heatingAndCosts}</p>
+        </article>
+        <article class="dist-guide-card">
+          <h3>Życie na co dzień i dojazd</h3>
+          <p>{district.lifestyleAndCommute}</p>
+        </article>
+      </div>
+
+      <div class="dist-highlights">
+        <h3>Dlaczego warto wybrać dzielnicę {district.name}?</h3>
+        <ul>
+          {district.highlights.map((h) => <li>{h}</li>)}
+        </ul>
+      </div>
+
+      {district.faq.length > 0 && (
+        <div class="dist-faq">
+          <h2>Pytania o mieszkania — {district.name}</h2>
+          {district.faq.map((f) => (
+            <details class="dist-faq-item" open>
+              <summary>{f.question}</summary>
+              <p>{f.answer}</p>
+            </details>
+          ))}
+        </div>
+      )}
+
+      <div class="other-districts">
+        <span class="eyebrow">Sprawdź też pozostałe dzielnice</span>
+        <div class="other-districts-links">
+          {otherDistricts.map((od) => (
+            <a href={`/dzielnice/${od.slug}`} class="other-dist-link">
+              {od.name} &rarr;
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <BuyoutBanner />
+</BaseLayout>
+
+<style>
+  .dist-hero {
+    padding-block: clamp(3rem, 6vw, 4.75rem);
+  }
+
+  .dist-h1 {
+    font-size: var(--text-3xl);
+    margin-top: 0.9rem;
+    max-width: 24ch;
+  }
+
+  .dist-lead {
+    margin-top: 1rem;
+    color: var(--ink-on-dark-muted);
+    font-size: var(--text-lg);
+    max-width: 58ch;
+  }
+
+  .dist-stats {
+    margin: 2.5rem 0 0;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--border-dark-soft);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .dist-stats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .dist-stats dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--brass);
+    font-weight: 700;
+  }
+
+  .dist-stats dd {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--ink-on-dark);
+  }
+
+  .dist-section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .dist-section-head h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .dist-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin-bottom: 3.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .dist-cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .dist-prelaunch-card {
+    padding: 2rem;
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .dist-prelaunch-card h3 {
+    font-size: var(--text-xl);
+    color: var(--ink-on-dark);
+  }
+
+  .dist-prelaunch-card p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-dark-muted);
+    line-height: 1.7;
+  }
+
+  .dist-empty {
+    padding: 2rem;
+    background: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .dist-guide-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  @media (min-width: 900px) {
+    .dist-guide-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .dist-guide-card {
+    padding: 1.75rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+  }
+
+  .dist-guide-card h3 {
+    font-size: var(--text-lg);
+    margin-bottom: 0.75rem;
+  }
+
+  .dist-guide-card p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+  }
+
+  .dist-highlights {
+    padding: 1.75rem 2rem;
+    background-color: var(--bg-light-elevated);
+    border-left: 3px solid var(--brick);
+    margin-bottom: 3rem;
+  }
+
+  .dist-highlights h3 {
+    font-size: var(--text-xl);
+    margin-bottom: 1rem;
+  }
+
+  .dist-highlights ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 768px) {
+    .dist-highlights ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .dist-highlights li {
+    padding-left: 1.25rem;
+    position: relative;
+  }
+
+  .dist-highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6rem;
+    width: 0.5rem;
+    height: 2px;
+    background: var(--brick);
+  }
+
+  .dist-faq {
+    max-width: 48rem;
+    margin-bottom: 3rem;
+  }
+
+  .dist-faq h2 {
+    font-size: var(--text-xl);
+    margin-bottom: 1.25rem;
+  }
+
+  .dist-faq-item {
+    border-top: 1px solid var(--border-light);
+    padding-block: 1.1rem;
+  }
+
+  .dist-faq-item:last-child {
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .dist-faq-item summary {
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    margin-bottom: 0.5rem;
+  }
+
+  .dist-faq-item p {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light-muted);
+  }
+
+  .other-districts {
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .other-districts-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .other-dist-link {
+    padding: 0.6rem 1rem;
+    background-color: var(--bg-light-elevated);
+    border: 1px solid var(--border-light);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .other-dist-link:hover {
+    border-color: var(--brick);
+    color: var(--brick-deep);
+  }
+</style>

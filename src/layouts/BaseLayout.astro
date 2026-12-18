@@ -1,0 +1,209 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import SEOHead, { type Props as SEOProps } from '../components/SEOHead.astro';
+import { SITE_CONFIG } from '../config/site';
+import { DISTRICTS_SEO } from '../data/districts';
+
+export interface Props extends SEOProps {}
+
+const props = Astro.props;
+const currentPath = Astro.url.pathname;
+const isActive = (prefix: string) =>
+  prefix === '/' ? currentPath === '/' : currentPath.startsWith(prefix);
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <SEOHead {...props} />
+  </head>
+  <body>
+    <a href="#main-content" class="sr-only skip-link">Przejdź do treści głównej</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand-mark" aria-label="Lofcik Studio — Strona główna">
+          <span class="brand-logo-box" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+              <path d="M14 50V14H22.5V42H41V50H14Z" fill="#F4F0EA" />
+              <path d="M35 14H50V29H42V22H35V14Z" fill="#C6522E" />
+              <rect x="42" y="42" width="8" height="8" fill="#C7A16B" />
+            </svg>
+          </span>
+          <span>
+            <span class="brand-name">Lofcik <span>Studio</span></span>
+            <span class="brand-sub">Tarnowskie Góry</span>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Nawigacja główna">
+          <a href="/mieszkania" class="nav-link" aria-current={isActive('/mieszkania') ? 'page' : undefined}>
+            Oferty mieszkań
+          </a>
+          <a href="/#przed-i-po" class="nav-link">
+            Przed i Po
+          </a>
+          <a href="/#standardy" class="nav-link">
+            3 Standardy
+          </a>
+          <a href="/skup-mieszkan" class="nav-link" aria-current={isActive('/skup-mieszkan') ? 'page' : undefined}>
+            Skup mieszkań
+          </a>
+          <a href="/kontakt" class="nav-link" aria-current={isActive('/kontakt') ? 'page' : undefined}>
+            Kontakt
+          </a>
+        </nav>
+
+        <div class="header-actions">
+          <a href={SITE_CONFIG.contact.phoneHref} class="header-phone num">
+            {SITE_CONFIG.contact.phoneDisplay}
+          </a>
+          <a href="/mieszkania" class="btn btn-primary btn-sm">
+            Dostępne lokale
+          </a>
+        </div>
+
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          class="menu-toggle"
+          aria-label="Otwórz menu nawigacji"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="mobile-drawer" class="mobile-drawer">
+        <nav class="mobile-nav-list" aria-label="Menu mobilne">
+          <a href="/mieszkania">Oferty mieszkań (0% prowizji)</a>
+          <a href="/#przed-i-po">Metamorfozy Przed i Po</a>
+          <a href="/#standardy">3 standardy zakupu</a>
+          <a href="/skup-mieszkan">Skup mieszkań do remontu</a>
+          <a href="/kontakt">Kontakt i dane firmy</a>
+        </nav>
+        <div class="mobile-drawer-actions">
+          <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-dark btn-sm">Zadzwoń</a>
+          <a href="/mieszkania" class="btn btn-primary btn-sm">Oferty</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="/" class="brand-mark">
+              <span class="brand-logo-box" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+                  <path d="M14 50V14H22.5V42H41V50H14Z" fill="#F4F0EA" />
+                  <path d="M35 14H50V29H42V22H35V14Z" fill="#C6522E" />
+                  <rect x="42" y="42" width="8" height="8" fill="#C7A16B" />
+                </svg>
+              </span>
+              <span>
+                <span class="brand-name">Lofcik <span>Studio</span></span>
+                <span class="brand-sub">Grzegorz Kuciczek • Tarnowskie Góry</span>
+              </span>
+            </a>
+
+            <p style="margin-top: 1.15rem; font-size: var(--text-sm); color: var(--ink-on-dark-muted); max-width: 38ch;">
+              Lokalna pracownia nieruchomości w Tarnowskich Górach. Przywracamy blask mieszkaniom w kamienicach i blokach — bez pośredników, w trzech przejrzystych standardach.
+            </p>
+
+            <div class="footer-ceidg num">
+              <strong>{SITE_CONFIG.legalName}</strong>
+              <div>{SITE_CONFIG.company.street}, {SITE_CONFIG.company.postalCode} {SITE_CONFIG.company.city}</div>
+              <div>NIP: {SITE_CONFIG.company.nip} &middot; REGON: {SITE_CONFIG.company.regon}</div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="footer-heading">Nawigacja</h2>
+            <ul class="footer-list">
+              <li><a href="/mieszkania">Mieszkania na sprzedaż (0% prowizji)</a></li>
+              <li><a href="/#przed-i-po">Metamorfozy Przed i Po</a></li>
+              <li><a href="/#standardy">3 standardy zakupu</a></li>
+              <li><a href="/skup-mieszkan">Sprzedaj nam mieszkanie do remontu</a></li>
+              <li><a href="/kontakt">Kontakt i bezpłatna wycena</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="footer-heading">Dzielnice Tarnowskich Gór</h2>
+            <ul class="footer-list">
+              {DISTRICTS_SEO.map((d) => (
+                <li>
+                  <a href={`/dzielnice/${d.slug}`}>Mieszkania — {d.name}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="footer-heading">Bezpośredni kontakt</h2>
+            <ul class="footer-list">
+              <li>
+                <a href={SITE_CONFIG.contact.phoneHref} class="num" style="font-size: var(--text-lg); font-weight: 700; color: var(--ink-on-dark);">
+                  {SITE_CONFIG.contact.phoneDisplay}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${SITE_CONFIG.contact.email}`}>{SITE_CONFIG.contact.email}</a>
+              </li>
+              <li style="font-size: var(--text-xs); padding-top: 0.35rem;">
+                {SITE_CONFIG.contact.hours}
+              </li>
+              <li style="padding-top: 0.65rem;">
+                <a href="/kontakt" style="color: var(--brass); font-weight: 700;">
+                  Umów prezentację &rarr;
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>
+            &copy; {new Date().getFullYear()} {SITE_CONFIG.legalName}. Realizacja: {SITE_CONFIG.creator}.
+          </div>
+          <div class="footer-legal-links">
+            <a href="/polityka-prywatnosci">Polityka prywatności (RODO)</a>
+            <a href="/sitemap-index.xml">Mapa strony</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <div class="mobile-sticky-bar">
+      <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-dark btn-sm">Zadzwoń teraz</a>
+      <a href="/mieszkania" class="btn btn-primary btn-sm">Oferty (0% prow.)</a>
+    </div>
+
+    <script>
+      const toggle = document.getElementById('mobile-menu-toggle');
+      const drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', () => {
+          const isOpen = drawer.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', String(isOpen));
+        });
+        drawer.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => {
+            drawer.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
