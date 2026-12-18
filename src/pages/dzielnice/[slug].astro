@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PropertyCard from '../../components/PropertyCard.astro';
 import BuyoutBanner from '../../components/BuyoutBanner.astro';
 import { DISTRICTS_SEO, type DistrictSEO } from '../../data/districts';
+import { withBase } from '../../utils/paths';
 
 export function getStaticPaths() {
   return DISTRICTS_SEO.map((district) => ({
@@ -51,9 +52,9 @@ const districtFaqSchema = {
   <section class="section surface-dark dist-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Strona główna</a>
+        <a href={withBase('/')}>Strona główna</a>
         <span class="sep" aria-hidden="true">/</span>
-        <a href="/mieszkania">Mieszkania</a>
+        <a href={withBase('/mieszkania')}>Mieszkania</a>
         <span class="sep" aria-hidden="true">/</span>
         <span>{district.name}</span>
       </nav>
@@ -99,8 +100,8 @@ const districtFaqSchema = {
                 Część naszych mieszkań w tej części Tarnowskich Gór rezerwujemy jeszcze przed publikacją na portalach. Zostaw kontakt — damy znać jako pierwszym, gdy ruszy kolejna realizacja.
               </p>
               <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: auto; padding-top: 1rem;">
-                <a href="/kontakt" class="btn btn-primary btn-sm">Zostaw kontakt &rarr;</a>
-                <a href="/mieszkania" class="btn btn-outline-dark btn-sm">Wszystkie oferty</a>
+                <a href={withBase('/kontakt')} class="btn btn-primary btn-sm">Zostaw kontakt &rarr;</a>
+                <a href={withBase('/mieszkania')} class="btn btn-outline-dark btn-sm">Wszystkie oferty</a>
               </div>
             </aside>
           )}
@@ -110,7 +111,7 @@ const districtFaqSchema = {
           <p>
             Aktualnie nie mamy opublikowanego mieszkania w dzielnicy {district.name}, ale stale kupujemy tam nowe lokale do metamorfoz.
           </p>
-          <a href="/kontakt" class="btn btn-primary btn-sm">Zapytaj o oferty przedpremierowe</a>
+          <a href={withBase('/kontakt')} class="btn btn-primary btn-sm">Zapytaj o oferty przedpremierowe</a>
         </div>
       )}
 
@@ -152,7 +153,7 @@ const districtFaqSchema = {
         <span class="eyebrow">Sprawdź też pozostałe dzielnice</span>
         <div class="other-districts-links">
           {otherDistricts.map((od) => (
-            <a href={`/dzielnice/${od.slug}`} class="other-dist-link">
+            <a href={withBase(`/dzielnice/${od.slug}`)} class="other-dist-link">
               {od.name} &rarr;
             </a>
           ))}

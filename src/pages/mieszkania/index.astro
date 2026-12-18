@@ -5,6 +5,7 @@ import PropertyCard from '../../components/PropertyCard.astro';
 import BuyoutBanner from '../../components/BuyoutBanner.astro';
 import { SITE_CONFIG } from '../../config/site';
 import { DISTRICTS_SEO } from '../../data/districts';
+import { withBase } from '../../utils/paths';
 
 const allProperties = (await getCollection('mieszkania')).sort(
   (a, b) => a.data.order - b.data.order
@@ -37,7 +38,7 @@ const itemListSchema = {
   <section class="section surface-dark catalog-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Strona główna</a>
+        <a href={withBase('/')}>Strona główna</a>
         <span class="sep" aria-hidden="true">/</span>
         <span>Mieszkania na sprzedaż</span>
       </nav>

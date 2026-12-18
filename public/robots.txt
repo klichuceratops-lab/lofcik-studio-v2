@@ -1,4 +1,4 @@
+# Wersja testowa (GitHub Pages) — blokada indeksowania w Google.
+# Na produkcji (lofcikstudio.pl) zamień na Allow: / i dodaj Sitemap.
 User-agent: *
-Allow: /
-
-Sitemap: https://lofcikstudio.pl/sitemap-index.xml
+Disallow: /

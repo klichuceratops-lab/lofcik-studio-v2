@@ -1,22 +1,24 @@
 ---
+import { withBase } from '../utils/paths';
+
 const cases = [
   {
     id: 'osada-jana',
     label: 'Osada Jana · M3 (51,4 m²)',
-    before: '/images/osada-jana-before.webp',
-    after: '/images/osada-jana-after.webp',
+    before: withBase('/images/osada-jana-before.webp'),
+    after: withBase('/images/osada-jana-after.webp'),
     duration: '7 tygodni prac',
     scope: 'Nowa elektryka 3-fazowa, hydraulika, jodełka winylowa, kuchnia od stolarza i pełne umeblowanie.',
-    href: '/mieszkania/osada-jana-sloneczne-m3-pod-klucz',
+    href: withBase('/mieszkania/osada-jana-sloneczne-m3-pod-klucz'),
   },
   {
     id: 'srodmiescie',
     label: 'Śródmieście · Loft w kamienicy (62 m²)',
-    before: '/images/osada-jana-before.webp',
-    after: '/images/hero-loft.webp',
+    before: withBase('/images/osada-jana-before.webp'),
+    after: withBase('/images/hero-loft.webp'),
     duration: '10 tygodni prac',
     scope: 'Odsłonięta 100-letnia cegła, ogrzewanie podłogowe, przeszklenia ze stali i grafitowa kuchnia z wyspą.',
-    href: '/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze',
+    href: withBase('/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze'),
   },
 ];
 ---

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LeadForm from '../components/LeadForm.astro';
 import { SITE_CONFIG } from '../config/site';
+import { withBase } from '../utils/paths';
 
 const breadcrumbs = [
   { name: 'Strona główna', url: '/' },
@@ -17,7 +18,7 @@ const breadcrumbs = [
   <section class="section surface-dark contact-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Strona główna</a>
+        <a href={withBase('/')}>Strona główna</a>
         <span class="sep" aria-hidden="true">/</span>
         <span>Kontakt</span>
       </nav>

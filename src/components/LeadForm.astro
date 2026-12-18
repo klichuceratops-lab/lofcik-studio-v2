@@ -1,5 +1,6 @@
 ---
 import { SITE_CONFIG } from '../config/site';
+import { withBase } from '../utils/paths';
 
 export interface Props {
   formId: string;
@@ -102,7 +103,7 @@ const targetEmail = SITE_CONFIG.contact.email;
     <input type="checkbox" name="consent" required />
     <span>
       Wyrażam zgodę na kontakt zwrotny w sprawie zapytania zgodnie z
-      <a href="/polityka-prywatnosci">Polityką prywatności (RODO)</a>.
+      <a href={withBase('/polityka-prywatnosci')}>Polityką prywatności (RODO)</a>.
     </span>
   </label>
 

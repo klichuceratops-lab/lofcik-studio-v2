@@ -1,5 +1,6 @@
 ---
 import { SITE_CONFIG } from '../config/site';
+import { withBase } from '../utils/paths';
 
 export interface Props {
   title?: string;
@@ -19,7 +20,8 @@ const {
   canonical,
   ogImage = '/images/hero-loft.webp',
   ogType = 'website',
-  noindex = false,
+  // Wersja testowa na GitHub Pages — na produkcji (lofcikstudio.pl) zmień domyślnie na false
+  noindex = true,
   preloadImage,
   breadcrumbs = [],
   customSchema,
@@ -30,9 +32,11 @@ const fullTitle = title
   : `${SITE_CONFIG.name} Tarnowskie Góry — Mieszkania bez pośredników (0% prowizji)`;
 
 const canonicalURL = canonical || new URL(Astro.url.pathname, SITE_CONFIG.url).toString();
-const absoluteOgImage = ogImage.startsWith('http')
-  ? ogImage
-  : new URL(ogImage, SITE_CONFIG.url).toString();
+const resolvedOgImage = withBase(ogImage);
+const absoluteOgImage = resolvedOgImage.startsWith('http')
+  ? resolvedOgImage
+  : new URL(resolvedOgImage, Astro.site || SITE_CONFIG.url).toString();
+const resolvedPreloadImage = preloadImage ? withBase(preloadImage) : undefined;
 
 const localBusinessSchema = {
   '@context': 'https://schema.org',
@@ -117,7 +121,7 @@ const googleFontsUrl =
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
@@ -153,8 +157,8 @@ const googleFontsUrl =
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href={googleFontsUrl} />
 
-{preloadImage && (
-  <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+{resolvedPreloadImage && (
+  <link rel="preload" as="image" href={resolvedPreloadImage} fetchpriority="high" />
 )}
 
 {schemas.map((schema) => (

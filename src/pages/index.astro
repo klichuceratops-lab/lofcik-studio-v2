@@ -7,6 +7,7 @@ import StandardsMatrix from '../components/StandardsMatrix.astro';
 import BuyoutBanner from '../components/BuyoutBanner.astro';
 import { SITE_CONFIG } from '../config/site';
 import { DISTRICTS_SEO } from '../data/districts';
+import { withBase } from '../utils/paths';
 
 const allProperties = (await getCollection('mieszkania')).sort(
   (a, b) => a.data.order - b.data.order
@@ -64,7 +65,7 @@ const countByStandard = (std: string) =>
           <a href="#oferty" class="btn btn-primary">
             Zobacz dostępne lokale ({activeProperties.length}) &darr;
           </a>
-          <a href="/skup-mieszkan" class="btn btn-outline-dark">
+          <a href={withBase('/skup-mieszkan')} class="btn btn-outline-dark">
             Sprzedaj nam mieszkanie
           </a>
         </div>
@@ -73,7 +74,7 @@ const countByStandard = (std: string) =>
       <figure class="hero-visual">
         <div class="hero-frame">
           <img
-            src="/images/hero-loft.webp"
+            src={withBase('/images/hero-loft.webp')}
             alt="Zrewitalizowany loft w kamienicy z odkrytą cegłą i dębową jodełką — Lofcik Studio Tarnowskie Góry"
             width="1344"
             height="756"
@@ -87,7 +88,7 @@ const countByStandard = (std: string) =>
             <strong>Śródmieście · Loft w kamienicy (62 m&sup2;)</strong>
             <span>Odkryta cegła, ogrzewanie podłogowe, kuchnia na wymiar</span>
           </div>
-          <a href="/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze" class="hero-caption-link num">
+          <a href={withBase('/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze')} class="hero-caption-link num">
             519 000 zł &rarr;
           </a>
         </figcaption>
@@ -123,7 +124,7 @@ const countByStandard = (std: string) =>
             Każdy lokal posiada uregulowaną księgę wieczystą i pełną dokumentację do kredytu hipotecznego.
           </p>
         </div>
-        <a href="/mieszkania" class="text-link">Pełny katalog ({allProperties.length}) &rarr;</a>
+        <a href={withBase('/mieszkania')} class="text-link">Pełny katalog ({allProperties.length}) &rarr;</a>
       </div>
 
       <div class="filter-bar">
@@ -174,7 +175,7 @@ const countByStandard = (std: string) =>
           <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-dark btn-sm num">
             {SITE_CONFIG.contact.phoneDisplay}
           </a>
-          <a href="/kontakt" class="btn btn-primary btn-sm">Zostaw kontakt</a>
+          <a href={withBase('/kontakt')} class="btn btn-primary btn-sm">Zostaw kontakt</a>
         </div>
       </div>
     </div>
@@ -252,7 +253,7 @@ const countByStandard = (std: string) =>
         {DISTRICTS_SEO.map((d) => {
           const count = allProperties.filter((p) => p.data.district === d.matchName).length;
           return (
-            <a href={`/dzielnice/${d.slug}`} class="district-card">
+            <a href={withBase(`/dzielnice/${d.slug}`)} class="district-card">
               <div class="district-card-top">
                 <h3>{d.name}</h3>
                 <span class="district-count num">

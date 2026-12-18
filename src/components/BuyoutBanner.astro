@@ -1,5 +1,6 @@
 ---
 import { SITE_CONFIG } from '../config/site';
+import { withBase } from '../utils/paths';
 ---
 
 <section class="section surface-dark-alt buyout-band">
@@ -18,7 +19,7 @@ import { SITE_CONFIG } from '../config/site';
         <li>Spokojna wycena po oględzinach i termin notariusza dopasowany do Ciebie</li>
       </ul>
       <div class="buyout-actions">
-        <a href="/skup-mieszkan" class="btn btn-primary">Wyceń mieszkanie &rarr;</a>
+        <a href={withBase('/skup-mieszkan')} class="btn btn-primary">Wyceń mieszkanie &rarr;</a>
         <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-dark num">
           Zadzwoń: {SITE_CONFIG.contact.phoneDisplay}
         </a>

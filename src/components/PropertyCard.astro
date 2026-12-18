@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { SITE_CONFIG } from '../config/site';
 import { getDistrictSlugByName } from '../data/districts';
+import { withBase } from '../utils/paths';
 
 export interface Props {
   property: CollectionEntry<'mieszkania'>;
@@ -25,6 +26,7 @@ const {
 const standard = SITE_CONFIG.finishStandards[finishStandard];
 const districtSlug = getDistrictSlugByName(district);
 const fmt = (n: number) => new Intl.NumberFormat('pl-PL').format(n);
+const propHref = withBase(`/mieszkania/${property.slug}`);
 
 const statusLabels: Record<typeof status, string> = {
   dostepne: 'Dostępne',
@@ -35,9 +37,9 @@ const statusLabels: Record<typeof status, string> = {
 ---
 
 <article class="prop-card" data-status={status} data-standard={finishStandard} data-district={district}>
-  <a href={`/mieszkania/${property.slug}`} class="prop-media">
+  <a href={propHref} class="prop-media">
     <img
-      src={coverImage}
+      src={withBase(coverImage)}
       alt={`${title} — ${district}, Tarnowskie Góry`}
       width="800"
       height="600"
@@ -53,7 +55,7 @@ const statusLabels: Record<typeof status, string> = {
   <div class="prop-body">
     <div class="prop-location">
       {districtSlug ? (
-        <a href={`/dzielnice/${districtSlug}`} class="prop-district-link">{district}</a>
+        <a href={withBase(`/dzielnice/${districtSlug}`)} class="prop-district-link">{district}</a>
       ) : (
         <span>{district}</span>
       )}
@@ -62,7 +64,7 @@ const statusLabels: Record<typeof status, string> = {
     </div>
 
     <h3 class="prop-title">
-      <a href={`/mieszkania/${property.slug}`}>{title}</a>
+      <a href={propHref}>{title}</a>
     </h3>
 
     <dl class="prop-specs num">
@@ -85,7 +87,7 @@ const statusLabels: Record<typeof status, string> = {
         <span class="prop-price">{fmt(price)} zł</span>
         <span class="prop-ppm">{fmt(pricePerM2)} zł/m&sup2; &middot; 0% prowizji</span>
       </div>
-      <a href={`/mieszkania/${property.slug}`} class="prop-more" aria-label={`Zobacz szczegóły: ${title}`}>
+      <a href={propHref} class="prop-more" aria-label={`Zobacz szczegóły: ${title}`}>
         Szczegóły &rarr;
       </a>
     </div>

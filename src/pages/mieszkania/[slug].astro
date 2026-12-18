@@ -5,6 +5,7 @@ import PropertyCostCalculator from '../../components/PropertyCostCalculator.astr
 import FloorPlanBreakdown from '../../components/FloorPlanBreakdown.astro';
 import { SITE_CONFIG } from '../../config/site';
 import { getDistrictSlugByName } from '../../data/districts';
+import { withBase } from '../../utils/paths';
 
 export async function getStaticPaths() {
   const properties = await getCollection('mieszkania');
@@ -105,11 +106,12 @@ const realEstateSchema = {
 };
 
 const lightboxItems = [
-  ...gallery.map((g) => ({ src: g.url, caption: `${g.room} — ${standardInfo.shortLabel}` })),
+  ...gallery.map((g) => ({ src: withBase(g.url), caption: `${g.room} — ${standardInfo.shortLabel}` })),
   ...(beforeImage && finishStandard !== 'do-remontu'
-    ? [{ src: beforeImage, caption: 'Stan przed remontem (archiwum Lofcik Studio)' }]
+    ? [{ src: withBase(beforeImage), caption: 'Stan przed remontem (archiwum Lofcik Studio)' }]
     : []),
 ];
+const resolvedCoverImage = withBase(coverImage);
 ---
 
 <BaseLayout
@@ -124,13 +126,13 @@ const lightboxItems = [
   <section class="surface-dark prop-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Strona główna</a>
+        <a href={withBase('/')}>Strona główna</a>
         <span class="sep" aria-hidden="true">/</span>
-        <a href="/mieszkania">Mieszkania</a>
+        <a href={withBase('/mieszkania')}>Mieszkania</a>
         {districtSlug && (
           <>
             <span class="sep" aria-hidden="true">/</span>
-            <a href={`/dzielnice/${districtSlug}`}>{district}</a>
+            <a href={withBase(`/dzielnice/${districtSlug}`)}>{district}</a>
           </>
         )}
         <span class="sep" aria-hidden="true">/</span>
@@ -160,7 +162,7 @@ const lightboxItems = [
             <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-primary" style="width: 100%;">
               Zadzwoń: {SITE_CONFIG.contact.phoneDisplay}
             </a>
-            <a href="/kontakt" class="btn btn-outline-dark" style="width: 100%;">
+            <a href={withBase('/kontakt')} class="btn btn-outline-dark" style="width: 100%;">
               Umów prezentację lokalu
             </a>
           </div>
@@ -176,7 +178,7 @@ const lightboxItems = [
           aria-label={`Powiększ zdjęcie: ${gallery[0]?.room || title}`}
         >
           <img
-            src={coverImage}
+            src={resolvedCoverImage}
             alt={gallery[0]?.alt || title}
             width="1200"
             height="900"
@@ -281,7 +283,7 @@ const lightboxItems = [
           </ul>
           {districtSlug && (
             <p style="margin-top: 1.15rem; font-size: var(--text-sm);">
-              <a href={`/dzielnice/${districtSlug}`} style="color: var(--brick-deep); font-weight: 700;">
+              <a href={withBase(`/dzielnice/${districtSlug}`)} style="color: var(--brick-deep); font-weight: 700;">
                 Przeczytaj nasz przewodnik o dzielnicy {district} &rarr;
               </a>
             </p>
@@ -302,7 +304,7 @@ const lightboxItems = [
           <a href={SITE_CONFIG.contact.whatsappHref} target="_blank" rel="noopener noreferrer" class="btn btn-outline-light" style="width: 100%;">
             Napisz na WhatsApp
           </a>
-          <a href="/kontakt" class="btn btn-dark" style="width: 100%;">
+          <a href={withBase('/kontakt')} class="btn btn-dark" style="width: 100%;">
             Formularz kontaktowy
           </a>
           <div class="sidebar-meta">

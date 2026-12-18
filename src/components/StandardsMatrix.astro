@@ -1,5 +1,6 @@
 ---
 import { SITE_CONFIG } from '../config/site';
+import { withBase } from '../utils/paths';
 
 const standards = [
   SITE_CONFIG.finishStandards['do-remontu'],
@@ -37,7 +38,7 @@ const standards = [
 
           <p class="std-flex">{std.flexibleNote}</p>
 
-          <a href={`/mieszkania?standard=${std.key}`} class="std-cta">
+          <a href={withBase(`/mieszkania?standard=${std.key}`)} class="std-cta">
             Zobacz lokale: {std.shortLabel} &rarr;
           </a>
         </div>
