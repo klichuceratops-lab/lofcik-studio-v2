@@ -15,7 +15,7 @@ const breadcrumbs = [
   description="Kontakt z Lofcik Studio Grzegorz Kuciczek w Tarnowskich Górach (ul. Leopolda Staffa 7b, NIP 6272280821). Umów oględziny mieszkania lub zgłoś lokal do bezpośredniego odkupu."
   breadcrumbs={breadcrumbs}
 >
-  <section class="section surface-dark contact-hero">
+  <section class="section surface-light-alt contact-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href={withBase('/')}>Strona główna</a>
@@ -25,7 +25,7 @@ const breadcrumbs = [
       <span class="eyebrow">Rozmawiasz bezpośrednio z właścicielem</span>
       <h1 class="contact-h1">Skontaktuj się z Lofcik Studio</h1>
       <p class="contact-lead">
-        Chcesz obejrzeć wybrane mieszkanie, zapytać o rezerwację lokalu w przygotowaniu albo sprzedać swoje mieszkanie do remontu? Zadzwoń lub napisz.
+        Chcesz obejrzeć jedno z naszych mieszkań albo sprzedać swój lokal bezpośrednio bez pośredników? Zadzwoń lub napisz.
       </p>
     </div>
   </section>
@@ -71,17 +71,18 @@ const breadcrumbs = [
 
 <style>
   .contact-hero {
-    padding-block: clamp(3rem, 6vw, 4.5rem);
+    padding-block: clamp(2.5rem, 5vw, 3.75rem);
+    border-bottom: 1px solid var(--border-light);
   }
 
   .contact-h1 {
     font-size: var(--text-3xl);
-    margin-top: 0.9rem;
+    margin-top: 0.65rem;
   }
 
   .contact-lead {
-    margin-top: 0.9rem;
-    color: var(--ink-on-dark-muted);
+    margin-top: 0.75rem;
+    color: var(--ink-on-light-muted);
     max-width: 56ch;
   }
 

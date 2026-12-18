@@ -38,21 +38,21 @@ const skupSchema = {
   breadcrumbs={breadcrumbs}
   customSchema={skupSchema}
 >
-  <section class="section surface-dark skup-hero">
+  <section class="section surface-light-alt skup-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href={withBase('/')}>Strona główna</a>
         <span class="sep" aria-hidden="true">/</span>
-        <span>Skup mieszkań</span>
+        <span>Sprzedaj nam mieszkanie</span>
       </nav>
       <span class="eyebrow">Zakup bezpośredni &middot; Bez pośredników</span>
-      <h1 class="skup-h1">Szukamy mieszkań do remontu w Tarnowskich Górach i okolicy</h1>
+      <h1 class="skup-h1">Kupimy Twoje mieszkanie w Tarnowskich Górach i okolicy</h1>
       <p class="skup-lead">
-        Jesteśmy lokalną pracownią, która kupuje mieszkania z potencjałem, remontuje je i daje im drugie życie. Jeśli chcesz sprzedać lokal spokojnie, bez wystawiania ogłoszeń i płacenia prowizji agencji — porozmawiajmy.
+        Kupujemy mieszkania bezpośrednio na własny rachunek — w dowolnym stanie. Bez wystawiania ogłoszeń, bez prowizji agencji i bez codziennego oprowadzania obcych osób.
       </p>
       <div class="skup-cta-row">
         <a href="#wycena" class="btn btn-primary">Opisz mieszkanie do wyceny &darr;</a>
-        <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-dark num">
+        <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-light num">
           Zadzwoń: {SITE_CONFIG.contact.phoneDisplay}
         </a>
       </div>
@@ -109,18 +109,19 @@ const skupSchema = {
 
 <style>
   .skup-hero {
-    padding-block: clamp(3rem, 6vw, 4.75rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--border-light);
   }
 
   .skup-h1 {
     font-size: var(--text-3xl);
-    margin-top: 0.9rem;
+    margin-top: 0.65rem;
     max-width: 24ch;
   }
 
   .skup-lead {
-    margin-top: 1rem;
-    color: var(--ink-on-dark-muted);
+    margin-top: 0.85rem;
+    color: var(--ink-on-light-muted);
     font-size: var(--text-lg);
     max-width: 56ch;
   }

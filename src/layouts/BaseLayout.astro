@@ -29,10 +29,10 @@ const isActive = (prefix: string) => {
       <div class="container header-inner">
         <a href={withBase('/')} class="brand-mark" aria-label="Lofcik Studio — Strona główna">
           <span class="brand-logo-box" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
-              <path d="M14 50V14H22.5V42H41V50H14Z" fill="#F4F0EA" />
-              <path d="M35 14H50V29H42V22H35V14Z" fill="#C6522E" />
-              <rect x="42" y="42" width="8" height="8" fill="#C7A16B" />
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+              <path d="M14 50V14H22.5V42H41V50H14Z" fill="#FAF9F7" />
+              <path d="M35 14H50V29H42V22H35V14Z" fill="#C44B27" />
+              <rect x="42" y="42" width="8" height="8" fill="#D4A36A" />
             </svg>
           </span>
           <span>
@@ -45,14 +45,11 @@ const isActive = (prefix: string) => {
           <a href={withBase('/mieszkania')} class="nav-link" aria-current={isActive('/mieszkania') ? 'page' : undefined}>
             Oferty mieszkań
           </a>
-          <a href={withBase('/#przed-i-po')} class="nav-link">
-            Przed i Po
-          </a>
-          <a href={withBase('/#standardy')} class="nav-link">
-            3 Standardy
-          </a>
           <a href={withBase('/skup-mieszkan')} class="nav-link" aria-current={isActive('/skup-mieszkan') ? 'page' : undefined}>
-            Skup mieszkań
+            Sprzedaj nam lokal
+          </a>
+          <a href={withBase('/#dzielnice')} class="nav-link">
+            Dzielnice
           </a>
           <a href={withBase('/kontakt')} class="nav-link" aria-current={isActive('/kontakt') ? 'page' : undefined}>
             Kontakt
@@ -63,8 +60,8 @@ const isActive = (prefix: string) => {
           <a href={SITE_CONFIG.contact.phoneHref} class="header-phone num">
             {SITE_CONFIG.contact.phoneDisplay}
           </a>
-          <a href={withBase('/mieszkania')} class="btn btn-primary btn-sm">
-            Dostępne lokale
+          <a href={withBase('/mieszkania')} class="btn btn-dark btn-sm">
+            Zobacz oferty
           </a>
         </div>
 
@@ -76,7 +73,7 @@ const isActive = (prefix: string) => {
           aria-expanded="false"
           aria-controls="mobile-drawer"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
@@ -85,13 +82,12 @@ const isActive = (prefix: string) => {
       <div id="mobile-drawer" class="mobile-drawer">
         <nav class="mobile-nav-list" aria-label="Menu mobilne">
           <a href={withBase('/mieszkania')}>Oferty mieszkań (0% prowizji)</a>
-          <a href={withBase('/#przed-i-po')}>Metamorfozy Przed i Po</a>
-          <a href={withBase('/#standardy')}>3 standardy zakupu</a>
-          <a href={withBase('/skup-mieszkan')}>Skup mieszkań do remontu</a>
-          <a href={withBase('/kontakt')}>Kontakt i dane firmy</a>
+          <a href={withBase('/skup-mieszkan')}>Sprzedaj nam mieszkanie</a>
+          <a href={withBase('/#dzielnice')}>Dzielnice Tarnowskich Gór</a>
+          <a href={withBase('/kontakt')}>Kontakt</a>
         </nav>
         <div class="mobile-drawer-actions">
-          <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-dark btn-sm">Zadzwoń</a>
+          <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-light btn-sm">Zadzwoń</a>
           <a href={withBase('/mieszkania')} class="btn btn-primary btn-sm">Oferty</a>
         </div>
       </div>
@@ -106,21 +102,21 @@ const isActive = (prefix: string) => {
         <div class="footer-grid">
           <div>
             <a href={withBase('/')} class="brand-mark">
-              <span class="brand-logo-box" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
-                  <path d="M14 50V14H22.5V42H41V50H14Z" fill="#F4F0EA" />
-                  <path d="M35 14H50V29H42V22H35V14Z" fill="#C6522E" />
-                  <rect x="42" y="42" width="8" height="8" fill="#C7A16B" />
+              <span class="brand-logo-box" style="background: rgba(255,255,255,0.08);" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+                  <path d="M14 50V14H22.5V42H41V50H14Z" fill="#FAF9F7" />
+                  <path d="M35 14H50V29H42V22H35V14Z" fill="#C44B27" />
+                  <rect x="42" y="42" width="8" height="8" fill="#D4A36A" />
                 </svg>
               </span>
               <span>
                 <span class="brand-name">Lofcik <span>Studio</span></span>
-                <span class="brand-sub">Grzegorz Kuciczek • Tarnowskie Góry</span>
+                <span class="brand-sub">Tarnowskie Góry</span>
               </span>
             </a>
 
-            <p style="margin-top: 1.15rem; font-size: var(--text-sm); color: var(--ink-on-dark-muted); max-width: 38ch;">
-              Lokalna pracownia nieruchomości w Tarnowskich Górach. Przywracamy blask mieszkaniom w kamienicach i blokach — bez pośredników, w trzech przejrzystych standardach.
+            <p style="margin-top: 1rem; font-size: var(--text-sm); color: var(--ink-on-dark-muted); max-width: 36ch;">
+              Bezpośrednia sprzedaż mieszkań bez prowizji (0%) oraz zakup lokali na własny rachunek w Tarnowskich Górach i powiecie tarnogórskim.
             </p>
 
             <div class="footer-ceidg num">
@@ -131,29 +127,28 @@ const isActive = (prefix: string) => {
           </div>
 
           <div>
-            <h2 class="footer-heading">Nawigacja</h2>
+            <h2 class="footer-heading">Serwis</h2>
             <ul class="footer-list">
-              <li><a href={withBase('/mieszkania')}>Mieszkania na sprzedaż (0% prowizji)</a></li>
+              <li><a href={withBase('/mieszkania')}>Oferty mieszkań (0% prowizji)</a></li>
+              <li><a href={withBase('/skup-mieszkan')}>Sprzedaj nam mieszkanie</a></li>
               <li><a href={withBase('/#przed-i-po')}>Metamorfozy Przed i Po</a></li>
-              <li><a href={withBase('/#standardy')}>3 standardy zakupu</a></li>
-              <li><a href={withBase('/skup-mieszkan')}>Sprzedaj nam mieszkanie do remontu</a></li>
-              <li><a href={withBase('/kontakt')}>Kontakt i bezpłatna wycena</a></li>
+              <li><a href={withBase('/kontakt')}>Kontakt</a></li>
             </ul>
           </div>
 
           <div>
-            <h2 class="footer-heading">Dzielnice Tarnowskich Gór</h2>
+            <h2 class="footer-heading">Dzielnice</h2>
             <ul class="footer-list">
               {DISTRICTS_SEO.map((d) => (
                 <li>
-                  <a href={withBase(`/dzielnice/${d.slug}`)}>Mieszkania — {d.name}</a>
+                  <a href={withBase(`/dzielnice/${d.slug}`)}>{d.name}</a>
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <h2 class="footer-heading">Bezpośredni kontakt</h2>
+            <h2 class="footer-heading">Kontakt</h2>
             <ul class="footer-list">
               <li>
                 <a href={SITE_CONFIG.contact.phoneHref} class="num" style="font-size: var(--text-lg); font-weight: 700; color: var(--ink-on-dark);">
@@ -163,13 +158,8 @@ const isActive = (prefix: string) => {
               <li>
                 <a href={`mailto:${SITE_CONFIG.contact.email}`}>{SITE_CONFIG.contact.email}</a>
               </li>
-              <li style="font-size: var(--text-xs); padding-top: 0.35rem;">
+              <li style="font-size: var(--text-xs); padding-top: 0.25rem;">
                 {SITE_CONFIG.contact.hours}
-              </li>
-              <li style="padding-top: 0.65rem;">
-                <a href={withBase('/kontakt')} style="color: var(--brass); font-weight: 700;">
-                  Umów prezentację &rarr;
-                </a>
               </li>
             </ul>
           </div>
@@ -177,7 +167,7 @@ const isActive = (prefix: string) => {
 
         <div class="footer-bottom">
           <div>
-            &copy; {new Date().getFullYear()} {SITE_CONFIG.legalName}. Realizacja: {SITE_CONFIG.creator}.
+            &copy; {new Date().getFullYear()} {SITE_CONFIG.legalName}
           </div>
           <div class="footer-legal-links">
             <a href={withBase('/polityka-prywatnosci')}>Polityka prywatności (RODO)</a>
@@ -188,8 +178,8 @@ const isActive = (prefix: string) => {
     </footer>
 
     <div class="mobile-sticky-bar">
-      <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-dark btn-sm">Zadzwoń teraz</a>
-      <a href={withBase('/mieszkania')} class="btn btn-primary btn-sm">Oferty (0% prow.)</a>
+      <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-light btn-sm">Zadzwoń</a>
+      <a href={withBase('/mieszkania')} class="btn btn-primary btn-sm">Oferty (0%)</a>
     </div>
 
     <script>
@@ -208,7 +198,6 @@ const isActive = (prefix: string) => {
         });
       }
 
-      // Subtle architectural scroll-reveal (graceful, never blocks content)
       const reveals = document.querySelectorAll('.reveal');
       if (reveals.length > 0 && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('has-reveal');
@@ -221,7 +210,7 @@ const isActive = (prefix: string) => {
               }
             });
           },
-          { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+          { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
         );
         reveals.forEach((el) => observer.observe(el));
       }

@@ -3,9 +3,9 @@ export const SITE_CONFIG = {
   legalName: 'LOFCIK STUDIO GRZEGORZ KUCICZEK',
   owner: 'Grzegorz Kuciczek',
   creator: 'Maciej Klich',
-  tagline: 'Mieszkania w Tarnowskich Górach — bez pośredników, w trzech standardach wykończenia',
+  tagline: 'Mieszkania w Tarnowskich Górach — bez pośredników i prowizji (0%)',
   description:
-    'Lofcik Studio Tarnowskie Góry — lokalna pracownia Grzegorza Kuciczka. Kup mieszkanie bezpośrednio bez prowizji (0%): gotowe pod klucz z meblami i AGD, w stanie pod wykończenie po wymianie instalacji albo do własnego remontu. Odkupujemy też lokale do remontu.',
+    'Lofcik Studio Tarnowskie Góry — bezpośrednia sprzedaż mieszkań bez prowizji (0%) oraz szybki, spokojny skup mieszkań w każdym stanie. Kupujesz lub sprzedajesz bezpośrednio właścicielowi.',
   url: 'https://lofcikstudio.pl',
 
   contact: {
@@ -14,8 +14,7 @@ export const SITE_CONFIG = {
     whatsappHref:
       'https://wa.me/48500600700?text=Dzie%C5%84%20dobry%2C%20pisz%C4%99%20w%20sprawie%20oferty%20Lofcik%20Studio',
     email: 'kontakt@lofcikstudio.pl',
-    hours: 'Poniedziałek – Sobota, 08:00 – 19:00',
-    // Wpisz bezpłatny klucz z https://web3forms.com aby wysyłać formularze w tle na e-mail
+    hours: 'Pon – Sob, 08:00 – 19:00',
     web3formsKey: '',
   },
 
@@ -62,121 +61,56 @@ export const SITE_CONFIG = {
       'Tworóg',
       'Kalety',
       'Piekary Śląskie',
-      'Bytom (Stroszek, Sucha Góra)',
+      'Bytom',
     ],
   },
 
   finishStandards: {
     'do-remontu': {
       key: 'do-remontu',
-      orderLabel: '01',
-      name: 'Stan wyjściowy (Do remontu)',
+      name: 'Do remontu',
       shortLabel: 'Do remontu',
-      priceNote: 'stan wyjściowy',
-      forWhom:
-        'Dla osób z własną wizją wnętrza, majsterkowiczów lub inwestorów szukających najniższej ceny wejścia.',
-      headline: 'Czysta księga wieczysta, opróżniony lokal i pełna swoboda aranżacji.',
-      doneItems: [
-        'Zweryfikowany stan prawny i księga wieczysta bez obciążeń',
-        'Lokal opróżniony ze starych mebli, gotowy do wejścia ekipy',
-        'Atrakcyjna cena zakupu bezpośrednio od właściciela (0% prowizji)',
-      ],
-      flexibleNote:
-        'Możesz zlecić nam wycenę i wykonanie remontu wybranego zakresu prac po zakupie.',
+      priceNote: 'stan do własnej aranżacji',
     },
     'pod-wykonczenie': {
       key: 'pod-wykonczenie',
-      orderLabel: '02',
-      name: 'Stan pod wykończenie',
+      name: 'Pod wykończenie',
       shortLabel: 'Pod wykończenie',
-      priceNote: 'po wymianie instalacji',
-      forWhom:
-        'Dla kupujących, którzy chcą uniknąć kucia ścian i brudnych prac, ale sami wybrać płytki, podłogi i kuchnię.',
-      headline: 'Nowa elektryka, hydraulika i gładzie już gotowe — wykańczasz po swojemu.',
-      doneItems: [
-        'Nowa instalacja elektryczna (3-fazowa 400V) i wodno-kanalizacyjna',
-        'Równe ściany (gładzie) i wyrównane posadzki pod podłogi',
-        'Przestrzeń przygotowana pod indywidualny dobór okładzin i mebli',
-      ],
-      flexibleNote:
-        'Chcesz zdać się na nas przy łazience lub kuchni? Dopniemy wybrane etapy pod Twój gust.',
+      priceNote: 'po pracach bazowych',
     },
     'pod-klucz': {
       key: 'pod-klucz',
-      orderLabel: '03',
       name: 'Gotowe pod klucz',
       shortLabel: 'Pod klucz',
-      priceNote: 'z meblami i AGD',
-      forWhom:
-        'Dla par, rodzin i osób zabieganych, które chcą odebrać klucze po notariuszu i zamieszkać od pierwszego dnia.',
-      headline: 'Generalny remont, kuchnia od stolarza, nowe AGD i meble w jednym kredycie.',
-      doneItems: [
-        'Pełna wymiana instalacji, drzwi bezprzylgowe i wykończona łazienka',
-        'Kuchnia i szafy na wymiar od lokalnego stolarza (systemy Blum)',
-        'Nowy sprzęt AGD na 2-letniej gwarancji i meble w cenie lokalu',
-      ],
-      flexibleNote:
-        'Wchodzisz z walizką bez dopłat, opóźnień ekip i nieprzewidzianych kosztów.',
+      priceNote: 'gotowe do wprowadzenia',
     },
   } as const,
 
-  processSteps: [
-    {
-      step: '01',
-      title: 'Selekcja lokalizacji i audyt prawny',
-      description:
-        'Wybieramy mieszkania w sprawdzonych punktach Tarnowskich Gór — z jasnym stanem prawnym, dobrym rozkładem i dostępem do zieleni, szkół oraz parkingu.',
-    },
-    {
-      step: '02',
-      title: 'Generalny remont od gołych ścian',
-      description:
-        'Żadnego malowania po starych tapetach. Kładziemy nową miedzianą elektrykę 3-fazową, nową hydraulikę, równe wylewki i gładzie — wszystko dokumentujemy na zdjęciach.',
-    },
-    {
-      step: '03',
-      title: 'Autorski projekt i lokalny stolarz',
-      description:
-        'Wnętrza projektujemy w ponadczasowym, śląskim klimacie: ciepły dąb, cegła, matowy grafit, kamień. Zabudowy kuchenne i szafy powstają na wymiar.',
-    },
-    {
-      step: '04',
-      title: 'Nowe AGD, rękojmia i przekazanie kluczy',
-      description:
-        'Otrzymujesz komplet dokumentów do kredytu, karty gwarancyjne na sprzęty oraz rękojmię legalnie działającej firmy z Tarnowskich Gór.',
-    },
-  ],
-
   faqs: [
     {
-      question: 'Czy kupując mieszkanie od Lofcik Studio płacę prowizję jak w biurze nieruchomości?',
+      question: 'Czy przy zakupie mieszkania od Lofcik Studio płacę prowizję?',
       answer:
-        'Nie — płacisz 0% prowizji. Lofcik Studio Grzegorz Kuciczek jest bezpośrednim właścicielem każdego oferowanego lokalu. Przy cenach w Tarnowskich Górach oznacza to realną oszczędność od 10 000 do 18 000 zł już na starcie.',
+        'Nie — płacisz 0% prowizji. Jesteśmy bezpośrednim właścicielem każdego oferowanego lokalu. Kupując od nas zamiast przez agencję, oszczędzasz zwykle od 10 000 do 18 000 zł.',
     },
     {
-      question: 'Czym różnią się standardy „do remontu”, „pod wykończenie” i „pod klucz”?',
+      question: 'Jakie mieszkania macie w ofercie?',
       answer:
-        'Dopasowujemy etap zakupu do Twojego budżetu. „Stan wyjściowy (do remontu)” to mieszkanie z czystą księgą wieczystą i najniższą ceną wejścia. „Pod wykończenie” oznacza wykonane najcięższe prace (nowa elektryka, hydraulika, gładzie, wylewki) — sam wybierasz płytki i meble. „Pod klucz” to w pełni urządzone mieszkanie z kuchnią od stolarza i nowym AGD, gotowe do zamieszkania od zaraz.',
+        'Oferujemy mieszkania w Tarnowskich Górach i najbliższej okolicy w różnych wariantach — od lokali gotowych do wprowadzenia po generalnym remoncie, przez mieszkania przygotowane pod własne wykończenie, po lokale do remontu w niższej cenie wejścia. Każda oferta ma jasno opisany stan i wyposażenie.',
     },
     {
       question: 'Czy mieszkanie od Was można kupić na kredyt hipoteczny?',
       answer:
-        'Tak. Każde mieszkanie ma uregulowany stan prawny, wyodrębnioną księgę wieczystą bez obciążeń i pełny komplet zaświadczeń dla rzeczoznawcy bankowego. W opcji pod klucz wartość remontu i zabudów mieści się w jednym kredycie hipotecznym.',
+        'Tak. Wszystkie nasze mieszkania mają uregulowany stan prawny i czystą księgę wieczystą bez obciążeń. Przekazujemy komplet dokumentów wymaganych przez bank i notariusza.',
     },
     {
-      question: 'Czy dostaję gwarancję i dokumentację wykonanego remontu?',
+      question: 'Chcę sprzedać swoje mieszkanie — jakie lokale kupujecie?',
       answer:
-        'Tak. Jako legalnie działająca firma z Tarnowskich Gór (NIP: 6272280821) odpowiadamy z tytułu rękojmi, przekazujemy faktury i gwarancje na sprzęty AGD oraz udostępniamy zdjęcia z wymiany instalacji przed zamknięciem ścian.',
+        'Kupujemy mieszkania w każdym stanie: do remontu, starsze, po spadku lub wymagające szybkiej sprzedaży. Kupujemy je bezpośrednio na własny rachunek — bez pośredników, bez prowizji i bez dziesiątek obcych osób oglądających lokal.',
     },
     {
-      question: 'Mam mieszkanie do remontu w Tarnowskich Górach — jak wygląda sprzedaż do Was?',
+      question: 'Jak szybko przebiega sprzedaż mieszkania do Lofcik Studio?',
       answer:
-        'Działamy spokojnie i po sąsiedzku. Zadzwoń lub zostaw krótki opis w formularzu. Umawiamy się na niezobowiązujące oględziny w dogodnym terminie, przedstawiamy konkretną propozycję cenową bez presji i dostosowujemy termin notariusza oraz wyprowadzki do Twojej sytuacji.',
-    },
-    {
-      question: 'Czy mogę zarezerwować mieszkanie w trakcie remontu i wybrać detale?',
-      answer:
-        'Tak — lokale ze statusem „W przygotowaniu” można obejrzeć i zarezerwować przed publikacją na portalach ogłoszeniowych. Na wcześniejszym etapie możesz często wybrać kolor ścian, odcień frontów czy detale oświetlenia.',
+        'Po krótkiej rozmowie umawiamy się na oględziny i przedstawiamy konkretną propozycję cenową bez żadnej presji. Jeśli warunki Ci odpowiadają, możemy sfinalizować transakcję u notariusza nawet w kilka dni — albo w terminie, który będzie dla Ciebie najwygodniejszy.',
     },
   ],
 };

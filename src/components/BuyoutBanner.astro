@@ -3,88 +3,55 @@ import { SITE_CONFIG } from '../config/site';
 import { withBase } from '../utils/paths';
 ---
 
-<section class="section surface-dark-alt buyout-band">
-  <div class="container buyout-grid">
-    <div class="buyout-copy">
-      <span class="eyebrow">Masz lokal do remontu?</span>
-      <h2 class="buyout-title">
-        Odkupimy Twoje mieszkanie w Tarnowskich Górach — spokojnie i bez pośredników
-      </h2>
-      <p class="buyout-lead">
-        Nie prowadzimy agresywnego, masowego skupu. Jesteśmy lokalną pracownią, która stale szuka mieszkań do kolejnych metamorfoz w Tarnowskich Górach, Radzionkowie, Nakle Śląskim czy Świerklańcu.
-      </p>
-      <ul class="buyout-points">
-        <li>Odkupujemy lokale do generalnego remontu, po rodzinie lub stojące puste</li>
-        <li>Zero prowizji, zero dziesiątek obcych osób oglądających mieszkanie</li>
-        <li>Spokojna wycena po oględzinach i termin notariusza dopasowany do Ciebie</li>
-      </ul>
+<section class="section surface-light reveal">
+  <div class="container">
+    <div class="buyout-box surface-dark">
+      <div class="buyout-copy">
+        <span class="eyebrow">Masz mieszkanie na sprzedaż?</span>
+        <h2 class="buyout-title">
+          Odkupimy Twój lokal w Tarnowskich Górach — bezpośrednio i bez agencji
+        </h2>
+        <p class="buyout-lead">
+          Kupujemy mieszkania w każdym stanie: do remontu, po rodzinie lub wymagające szybkiej sprzedaży. Bez pośredników, bez prowizji i bez oprowadzania dziesiątek obcych osób.
+        </p>
+      </div>
+
       <div class="buyout-actions">
-        <a href={withBase('/skup-mieszkan')} class="btn btn-primary">Wyceń mieszkanie &rarr;</a>
+        <a href={withBase('/skup-mieszkan')} class="btn btn-primary">
+          Wyceń mieszkanie &rarr;
+        </a>
         <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-outline-dark num">
-          Zadzwoń: {SITE_CONFIG.contact.phoneDisplay}
+          {SITE_CONFIG.contact.phoneDisplay}
         </a>
       </div>
-    </div>
-
-    <div class="buyout-card">
-      <span class="buyout-kicker">Jak przebiega rozmowa</span>
-      <ol class="buyout-steps">
-        <li>
-          <span class="num">01</span>
-          <div>
-            <strong>Krótki telefon lub formularz</strong>
-            <p>Podajesz dzielnicę, metraż i ogólny stan mieszkania.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num">02</span>
-          <div>
-            <strong>Niezobowiązujące oględziny</strong>
-            <p>Spotykamy się na miejscu w dogodnym dla Ciebie terminie.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num">03</span>
-          <div>
-            <strong>Uczciwa propozycja i czas na decyzję</strong>
-            <p>Konkretna kwota bez presji i ukrytych potrąceń.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num">04</span>
-          <div>
-            <strong>Notariusz i bezpieczna wypłata</strong>
-            <p>Pomagamy w formalnościach i dopasowujemy datę przekazania kluczy.</p>
-          </div>
-        </li>
-      </ol>
     </div>
   </div>
 </section>
 
 <style>
-  .buyout-band {
-    border-top: 1px solid var(--border-dark-soft);
-    border-bottom: 1px solid var(--border-dark-soft);
+  .buyout-box {
+    border-radius: var(--radius-md);
+    padding: clamp(2.25rem, 5vw, 3.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    box-shadow: var(--shadow-dark);
   }
 
-  .buyout-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 3rem;
-    align-items: center;
-  }
-
-  @media (min-width: 1024px) {
-    .buyout-grid {
-      grid-template-columns: 1.15fr 0.85fr;
+  @media (min-width: 960px) {
+    .buyout-box {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3rem;
     }
   }
 
   .buyout-copy {
+    max-width: 40rem;
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
+    gap: 0.85rem;
   }
 
   .buyout-title {
@@ -94,93 +61,13 @@ import { withBase } from '../utils/paths';
 
   .buyout-lead {
     color: var(--ink-on-dark-muted);
-    max-width: 56ch;
-  }
-
-  .buyout-points {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    font-size: var(--text-sm);
-    color: var(--ink-on-dark);
-    padding-top: 0.35rem;
-  }
-
-  .buyout-points li {
-    padding-left: 1.35rem;
-    position: relative;
-  }
-
-  .buyout-points li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.62rem;
-    width: 0.6rem;
-    height: 2px;
-    background-color: var(--brick);
+    font-size: var(--text-base);
   }
 
   .buyout-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.85rem;
-    padding-top: 0.75rem;
-  }
-
-  .buyout-card {
-    background-color: var(--bg-dark);
-    border: 1px solid var(--border-dark);
-    border-radius: var(--radius-xs);
-    padding: 2rem;
-  }
-
-  .buyout-kicker {
-    display: block;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--brass);
-    margin-bottom: 1.4rem;
-  }
-
-  .buyout-steps {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .buyout-steps li {
-    display: grid;
-    grid-template-columns: 2rem 1fr;
-    gap: 0.85rem;
-    padding-bottom: 1.1rem;
-    border-bottom: 1px solid var(--border-dark-soft);
-  }
-
-  .buyout-steps li:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  .buyout-steps span {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    color: var(--brass);
-  }
-
-  .buyout-steps strong {
-    display: block;
-    font-size: var(--text-sm);
-    color: var(--ink-on-dark);
-    margin-bottom: 0.2rem;
-  }
-
-  .buyout-steps p {
-    font-size: var(--text-xs);
-    color: var(--ink-on-dark-muted);
+    gap: 0.75rem;
+    flex-shrink: 0;
   }
 </style>
