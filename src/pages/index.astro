@@ -91,7 +91,11 @@ const itemListSchema = {
       </div>
 
       <figure class="hero-visual hero-anim hero-anim-3">
-        <a href={withBase('/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze')} class="hero-photo-link">
+        <a
+          href={withBase('/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze')}
+          class="hero-photo-link"
+          data-tilt
+        >
           <img
             src={withBase('/images/hero-loft.webp')}
             alt="Mieszkanie na sprzedaż w Tarnowskich Górach — Lofcik Studio"
@@ -100,8 +104,9 @@ const itemListSchema = {
             fetchpriority="high"
             loading="eager"
             decoding="async"
+            class="hero-photo-anim"
           />
-          <div class="hero-floating-card num">
+          <div class="hero-floating-card num" data-tilt-float>
             <div>
               <strong>Śródmieście · 62 m&sup2; · 3 pokoje</strong>
               <span>Gotowe pod klucz &middot; 0% prowizji</span>
@@ -126,13 +131,13 @@ const itemListSchema = {
         </a>
       </div>
 
-      <div class="featured-grid reveal-stagger">
+      <div class="featured-grid reveal-stagger" data-spotlight-group>
         {featuredThree.map((property) => (
           <PropertyCard property={property} />
         ))}
       </div>
 
-      <div class="catalog-more-bar">
+      <div class="catalog-more-bar" data-spotlight="light">
         <p>
           Szukasz konkretnego miasta (np. Bytom Miechowice, Stroszek), budżetu lub metrażu?
         </p>

@@ -202,6 +202,8 @@ const isActive = (prefix: string) => {
     <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
     <script>
+      import '../scripts/motion';
+
       const toggle = document.getElementById('mobile-menu-toggle');
       const drawer = document.getElementById('mobile-drawer');
       if (toggle && drawer) {
@@ -239,24 +241,6 @@ const isActive = (prefix: string) => {
 
       window.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
-
-      // Scroll-triggered reveals
-      const reveals = document.querySelectorAll('.reveal, .reveal-stagger');
-      if (reveals.length > 0 && 'IntersectionObserver' in window) {
-        document.documentElement.classList.add('has-reveal');
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
-        );
-        reveals.forEach((el) => observer.observe(el));
-      }
     </script>
 
     <style>

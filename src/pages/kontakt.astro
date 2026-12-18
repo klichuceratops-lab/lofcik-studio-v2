@@ -32,20 +32,20 @@ const breadcrumbs = [
 
   <section class="section surface-light">
     <div class="container contact-grid">
-      <div class="contact-info">
-        <a href={SITE_CONFIG.contact.phoneHref} class="contact-card">
+      <div class="contact-info" data-spotlight-group>
+        <a href={SITE_CONFIG.contact.phoneHref} class="contact-card" data-spotlight="light">
           <span>Telefon bezpośredni</span>
           <strong class="num">{SITE_CONFIG.contact.phoneDisplay}</strong>
           <small>{SITE_CONFIG.contact.hours}</small>
         </a>
 
-        <a href={`mailto:${SITE_CONFIG.contact.email}`} class="contact-card">
+        <a href={`mailto:${SITE_CONFIG.contact.email}`} class="contact-card" data-spotlight="light">
           <span>Poczta elektroniczna</span>
           <strong>{SITE_CONFIG.contact.email}</strong>
           <small>Odpowiadamy zazwyczaj w ciągu kilku godzin</small>
         </a>
 
-        <div class="contact-ceidg surface-dark num">
+        <div class="contact-ceidg surface-dark num" data-spotlight="dark">
           <span class="eyebrow">Dane rejestrowe (CEIDG)</span>
           <h2>{SITE_CONFIG.legalName}</h2>
           <p>

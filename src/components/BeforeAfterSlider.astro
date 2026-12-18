@@ -101,11 +101,14 @@ const cases = [
   const range = document.getElementById('ba-range');
   const beforeLayer = document.getElementById('ba-before-layer');
   const divider = document.getElementById('ba-divider');
+  const viewport = document.getElementById('ba-slider');
   const beforeImg = document.getElementById('ba-before-img');
   const afterImg = document.getElementById('ba-after-img');
   const summaryEl = document.getElementById('ba-summary');
   const linkEl = document.getElementById('ba-link');
   const tabs = document.querySelectorAll('.ba-tab');
+
+  let sweepRaf = 0;
 
   function setPosition(val) {
     const pct = Math.min(95, Math.max(5, Number(val)));
@@ -113,7 +116,41 @@ const cases = [
     if (divider) divider.style.left = `${pct}%`;
   }
 
-  range?.addEventListener('input', (e) => setPosition(e.target.value));
+  function sweepTo(from, to, duration = 420) {
+    if (sweepRaf) cancelAnimationFrame(sweepRaf);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setPosition(to);
+      if (range) range.value = String(to);
+      return;
+    }
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = from + (to - from) * eased;
+      setPosition(cur);
+      if (range) range.value = String(Math.round(cur));
+      if (t < 1) sweepRaf = requestAnimationFrame(tick);
+      else sweepRaf = 0;
+    };
+    sweepRaf = requestAnimationFrame(tick);
+  }
+
+  range?.addEventListener('input', (e) => {
+    viewport?.classList.add('is-interacted');
+    if (sweepRaf) {
+      cancelAnimationFrame(sweepRaf);
+      sweepRaf = 0;
+    }
+    setPosition(e.target.value);
+  });
+
+  range?.addEventListener('pointerdown', () => {
+    viewport?.classList.add('is-dragging', 'is-interacted');
+  });
+  window.addEventListener('pointerup', () => {
+    viewport?.classList.remove('is-dragging');
+  });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -128,14 +165,16 @@ const cases = [
       tab.classList.add('is-active');
       tab.setAttribute('aria-selected', 'true');
 
+      if (viewport) {
+        viewport.classList.remove('is-switching');
+        void viewport.offsetWidth;
+        viewport.classList.add('is-switching');
+      }
       if (beforeImg) beforeImg.src = item.before;
       if (afterImg) afterImg.src = item.after;
       if (summaryEl) summaryEl.textContent = item.summary;
       if (linkEl) linkEl.setAttribute('href', item.href);
-      if (range) {
-        range.value = '50';
-        setPosition(50);
-      }
+      sweepTo(34, 50, 480);
     });
   });
 </script>
@@ -167,30 +206,53 @@ const cases = [
   }
 
   .ba-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-light-muted);
+    border: 1px solid var(--border-light);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ba-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .ba-tab {
+    position: relative;
+    z-index: 1;
     padding: 0.55rem 1rem;
     font-size: var(--text-xs);
     font-weight: 600;
-    background: var(--bg-light);
+    background: transparent;
     color: var(--ink-on-light-muted);
-    border: 1px solid var(--border-light);
+    border: 0;
     border-radius: var(--radius-pill);
-    transition: all var(--dur-fast) ease;
+    white-space: nowrap;
+    transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
   }
 
   .ba-tab:hover {
     color: var(--ink-on-light);
-    border-color: var(--border-light-strong);
   }
 
   .ba-tab.is-active {
     background: var(--ink-on-light);
-    border-color: var(--ink-on-light);
+    color: #ffffff;
+  }
+
+  :global(.ba-tabs.has-indicator > .seg-indicator) {
+    background: var(--ink-on-light);
+    box-shadow: 0 3px 10px rgba(17, 17, 16, 0.2);
+  }
+
+  :global(.ba-tabs.has-indicator) .ba-tab.is-active {
+    background: transparent;
     color: #ffffff;
   }
 
@@ -211,6 +273,10 @@ const cases = [
     background: var(--bg-dark);
     user-select: none;
     touch-action: pan-y;
+  }
+
+  .ba-viewport.is-switching .ba-img {
+    animation: panelFade 360ms var(--ease-architectural) both;
   }
 
   .ba-img {
@@ -257,6 +323,7 @@ const cases = [
     background: #ffffff;
     transform: translateX(-50%);
     pointer-events: none;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
   }
 
   .ba-handle {
@@ -264,14 +331,38 @@ const cases = [
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 2.6rem;
-    height: 2.6rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 50%;
     background: #ffffff;
     color: var(--ink-on-light);
     display: grid;
     place-items: center;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transition:
+      transform 240ms var(--ease-spring),
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .ba-handle::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    animation: mapRadar 2.1s var(--ease-architectural) infinite;
+    pointer-events: none;
+  }
+
+  .ba-viewport.is-interacted .ba-handle::after {
+    display: none;
+  }
+
+  .ba-viewport.is-dragging .ba-handle {
+    transform: translate(-50%, -50%) scale(1.14);
+    background: var(--brick);
+    color: #ffffff;
   }
 
   .ba-range {

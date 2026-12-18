@@ -138,7 +138,7 @@ const itemListSchema = {
         </button>
       </div>
 
-      <div id="cat-grid" class="cat-grid">
+      <div id="cat-grid" class="cat-grid" data-spotlight-group>
         {allProperties.map((property) => (
           <PropertyCard property={property} />
         ))}
@@ -220,6 +220,8 @@ const itemListSchema = {
 
   let activeDistrict = initDistrict;
 
+  let isInitialApply = true;
+
   function apply() {
     const city = citySel?.value || 'all';
     const std = stdSel?.value || 'all';
@@ -265,8 +267,17 @@ const itemListSchema = {
         (st === 'all' || el.dataset.status === st) &&
         (!activeDistrict || el.dataset.district === activeDistrict);
       el.hidden = !ok;
-      if (ok) shown++;
+      if (ok) {
+        if (!isInitialApply) {
+          el.classList.remove('panel-animate');
+          el.style.animationDelay = `${Math.min(shown * 35, 210)}ms`;
+          void el.offsetWidth;
+          el.classList.add('panel-animate');
+        }
+        shown++;
+      }
     });
+    isInitialApply = false;
 
     if (emptyMsg) emptyMsg.hidden = shown > 0;
     if (countEl) countEl.textContent = `Znaleziono: ${shown} z ${total} lokali`;

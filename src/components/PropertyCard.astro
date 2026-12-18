@@ -62,6 +62,7 @@ const comparePayload = JSON.stringify({
 
 <article
   class="prop-card"
+  data-spotlight="light"
   data-status={status}
   data-standard={finishStandard}
   data-city={city}
@@ -146,7 +147,7 @@ const comparePayload = JSON.stringify({
   }
 
   .prop-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-5px);
     box-shadow: var(--shadow-lift);
     border-color: var(--border-light-strong);
   }
@@ -166,11 +167,11 @@ const comparePayload = JSON.stringify({
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 550ms var(--ease-architectural);
+    transition: transform 620ms var(--ease-architectural);
   }
 
   .prop-card:hover .prop-media img {
-    transform: scale(1.04);
+    transform: scale(1.055);
   }
 
   .prop-badges {
@@ -182,12 +183,14 @@ const comparePayload = JSON.stringify({
     gap: 0.4rem;
     flex-wrap: wrap;
     pointer-events: none;
+    z-index: 5;
   }
 
   .card-save-btn {
     position: absolute;
     top: 0.7rem;
     right: 0.7rem;
+    z-index: 6;
     width: 2.15rem;
     height: 2.15rem;
     border-radius: 50%;
@@ -201,11 +204,11 @@ const comparePayload = JSON.stringify({
     transition:
       background-color var(--dur-fast) ease,
       color var(--dur-fast) ease,
-      transform var(--dur-fast) ease;
+      transform 240ms var(--ease-spring);
   }
 
   .card-save-btn:hover {
-    transform: scale(1.08);
+    transform: scale(1.1);
     color: var(--brick);
   }
 
@@ -225,6 +228,8 @@ const comparePayload = JSON.stringify({
     flex-direction: column;
     flex: 1;
     gap: 0.65rem;
+    position: relative;
+    z-index: 2;
   }
 
   .prop-top-meta {
@@ -308,13 +313,13 @@ const comparePayload = JSON.stringify({
       background-color var(--dur-fast) ease,
       border-color var(--dur-fast) ease,
       color var(--dur-fast) ease,
-      transform var(--dur-fast) ease;
+      transform 280ms var(--ease-spring);
   }
 
   .prop-card:hover .prop-arrow {
-    background-color: var(--ink-on-light);
-    border-color: var(--ink-on-light);
+    background-color: var(--brick);
+    border-color: var(--brick);
     color: #ffffff;
-    transform: translateX(2px);
+    transform: translateX(3px) scale(1.06);
   }
 </style>

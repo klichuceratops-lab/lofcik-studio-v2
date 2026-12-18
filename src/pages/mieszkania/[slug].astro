@@ -211,7 +211,7 @@ const comparePayload = JSON.stringify({
           </div>
         </div>
 
-        <div class="prop-price-panel num">
+        <div class="prop-price-panel num" data-spotlight="light">
           <span class="prop-price-kicker">Cena bezpośrednia &middot; 0% prowizji</span>
           <strong class="prop-price-big">{fmt(price)} zł</strong>
           <span class="prop-price-meta">
@@ -268,7 +268,7 @@ const comparePayload = JSON.stringify({
   <section class="section surface-light">
     <div class="container prop-layout">
       <div class="prop-main">
-        <dl class="tech-grid num">
+        <dl class="tech-grid num" data-spotlight="light">
           <div><dt>Powierzchnia</dt><dd>{area.toString().replace('.', ',')} m&sup2;</dd></div>
           <div><dt>Liczba pokoi</dt><dd>{rooms}</dd></div>
           <div><dt>Piętro</dt><dd>{floor}</dd></div>
@@ -387,7 +387,7 @@ const comparePayload = JSON.stringify({
             Wszystkie oferty &rarr;
           </a>
         </div>
-        <div class="similar-grid">
+        <div class="similar-grid" data-spotlight-group>
           {similarProperties.map((p) => (
             <PropertyCard property={p} />
           ))}
