@@ -3,6 +3,24 @@
    Light-first, high-contrast, crisp & contemporary
    ========================================================================== */
 
+@font-face {
+  font-family: 'Bricolage Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 103%;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* Light Editorial Surfaces */
   --bg-light: #f6f5f2;
@@ -37,9 +55,9 @@
   --amber-deep: #94590e;
   --amber-bg: #fef3e2;
 
-  /* Modern Architectural Typography */
-  --font-display: 'Bricolage Grotesque', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Modern Architectural Typography (metric-matched fallbacks = minimal CLS) */
+  --font-display: 'Bricolage Grotesque', 'Bricolage Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   --text-xs: clamp(0.75rem, 0.73rem + 0.08vw, 0.8125rem);
   --text-sm: clamp(0.875rem, 0.86rem + 0.08vw, 0.9375rem);

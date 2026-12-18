@@ -14,7 +14,7 @@ const breadcrumbs = [
   description="Zasady przetwarzania danych osobowych w serwisie Lofcik Studio Grzegorz Kuciczek zgodnie z rozporządzeniem RODO."
   breadcrumbs={breadcrumbs}
 >
-  <section class="section surface-light-alt" style="padding-block: 3.25rem; border-bottom: 1px solid var(--border-light);">
+  <section class="section bp-surface-light" style="padding-block: 3.25rem; border-bottom: 1px solid var(--border-light);">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href={withBase('/')}>Strona główna</a>
@@ -26,25 +26,29 @@ const breadcrumbs = [
   </section>
 
   <section class="section surface-light">
-    <div class="container prose" style="max-width: 50rem;">
-      <h3>1. Administrator danych osobowych</h3>
+    <div class="container prose" style="max-width: 52rem;">
+      <h2>1. Administrator danych osobowych</h2>
       <p>
         Administratorem danych osobowych przetwarzanych w związku z korzystaniem ze strony internetowej <strong>{SITE_CONFIG.url}</strong> jest <strong>{SITE_CONFIG.legalName}</strong>, z siedzibą przy {SITE_CONFIG.company.street}, {SITE_CONFIG.company.postalCode} {SITE_CONFIG.company.city}, NIP: {SITE_CONFIG.company.nip}, REGON: {SITE_CONFIG.company.regon}. Kontakt w sprawach ochrony danych: <a href={`mailto:${SITE_CONFIG.contact.email}`} style="color: var(--brick-deep); text-decoration: underline;">{SITE_CONFIG.contact.email}</a>.
       </p>
 
-      <h3>2. Cel i podstawa prawna przetwarzania</h3>
+      <h2>2. Minimalizacja danych, cel i podstawa prawna</h2>
       <p>
-        Dane przekazywane dobrowolnie za pośrednictwem formularzy kontaktowych lub wyceny nieruchomości (imię, numer telefonu, adres e-mail, opis lokalu) przetwarzane są wyłącznie w celu udzielenia odpowiedzi na zapytanie, umówienia prezentacji mieszkania lub przygotowania niezobowiązującej propozycji zakupu nieruchomości (art. 6 ust. 1 lit. a oraz lit. f RODO).
+        Stosujemy zasadę minimalizacji danych (art. 5 ust. 1 lit. c RODO): w formularzach kontaktowych i wyceny prosimy wyłącznie o informacje niezbędne do odpowiedzi i kontaktu zwrotnego (imię lub nazwisko, numer telefonu, krótki opis sprawy). Podanie adresu e-mail jest dobrowolne. Dane przetwarzane są na podstawie art. 6 ust. 1 lit. a (zgoda) oraz lit. f RODO (prawnie uzasadniony interes polegający na obsłudze zapytań i przygotowaniu ewentualnej transakcji).
       </p>
 
-      <h3>3. Czas przechowywania i odbiorcy danych</h3>
+      <h2>3. Sposób przekazywania i okres przechowywania</h2>
       <p>
-        Dane przechowywane są przez okres niezbędny do zakończenia korespondencji oraz realizacji ewentualnej transakcji. Serwis jest stroną statyczną i nie stosuje inwazyjnych plików cookies śledzących ani profilowania reklamowego.
+        W przypadku formularzy uruchamianych z poziomu przeglądarki dane mogą być przekazane bezpośrednio przez Twojego klienta poczty elektronicznej (<code>mailto:</code>) lub — gdy wdrożony jest aktywny klucz API — za pośrednictwem szyfrowanego formularza Web3Forms. Dane z korespondencji przechowujemy wyłącznie przez czas niezbędny do zakończenia rozmowy oraz realizacji ewentualnej umowy, nie dłużej niż do momentu wycofania zgody.
       </p>
 
-      <h3>4. Twoje prawa</h3>
+      <h2>4. Prawa osoby, której dane dotyczą</h2>
       <p>
-        Przysługuje Ci prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, wycofania zgody w dowolnym momencie oraz wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (UODO).
+        Zgodnie z art. 15–22 RODO przysługuje Ci prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia, sprzeciwu, wycofania zgody w dowolnym momencie (bez wpływu na zgodność wcześniejszego przetwarzania) oraz wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (UODO).
+      </p>
+
+      <p style="margin-top: 2rem; font-size: var(--text-sm);">
+        Zobacz również: <a href={withBase('/polityka-cookies')} style="color: var(--brick-deep); text-decoration: underline;">Polityka cookies</a> oraz <a href={withBase('/regulamin')} style="color: var(--brick-deep); text-decoration: underline;">Regulamin i polityka zwrotów</a>.
       </p>
     </div>
   </section>

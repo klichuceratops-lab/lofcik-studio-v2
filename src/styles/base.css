@@ -262,6 +262,49 @@ ol {
   }
 }
 
+@keyframes panelSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes panelSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes modalExpandFromBar {
+  from {
+    opacity: 0;
+    transform: translateY(42px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes undoDrain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@keyframes skeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 .hero-anim {
   animation: heroFadeUp 640ms var(--ease-architectural) both;
 }
@@ -276,6 +319,51 @@ ol {
 
 .panel-animate {
   animation: panelFade 320ms var(--ease-architectural) both;
+}
+
+.panel-dir-right {
+  animation: panelSlideFromRight 300ms var(--ease-architectural) both;
+}
+
+.panel-dir-left {
+  animation: panelSlideFromLeft 300ms var(--ease-architectural) both;
+}
+
+/* Shorter, calmer timing during rapid repeated interactions */
+.is-rapid,
+.is-rapid * {
+  animation-duration: 140ms !important;
+  transition-duration: 140ms !important;
+}
+
+/* Cohesive Brand Texture Motif: Architectural Blueprint Drafting Grid */
+.bp-surface-light {
+  position: relative;
+  background-color: var(--bg-light-elevated);
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 16, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 16, 0.036) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bp-surface-dark {
+  background-color: var(--bg-dark);
+  background-image:
+    linear-gradient(to right, rgba(212, 163, 106, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 163, 106, 0.07) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Warm plaster skeleton shimmer for lazy images (no spinners) */
+.img-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-light-muted) 25%,
+    #f3f1ec 50%,
+    var(--bg-light-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonPulse 1.8s ease-in-out infinite;
 }
 
 /* Crisp reveal on scroll */

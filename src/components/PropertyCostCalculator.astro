@@ -11,7 +11,7 @@ const commissionSaving = Math.round((price * 0.03) / 100) * 100;
 const fmt = (n: number) => formatNumberPL(n);
 ---
 
-<section class="calc-box" data-spotlight="dark" aria-labelledby="calc-heading">
+<section class="calc-box bp-surface-dark" data-spotlight="dark" aria-labelledby="calc-heading">
   <div class="calc-top">
     <div>
       <span class="eyebrow">Finansowanie w jednym kredycie</span>
@@ -28,7 +28,7 @@ const fmt = (n: number) => formatNumberPL(n);
       <div class="calc-slider-group">
         <div class="calc-slider-head">
           <label for="calc-down">Wkład własny</label>
-          <output id="calc-down-out" class="num">20% ({fmt(Math.round(price * 0.2))} zł)</output>
+          <output for="calc-down" id="calc-down-out" class="num">20% ({fmt(Math.round(price * 0.2))} zł)</output>
         </div>
         <input id="calc-down" class="styled-range styled-range-dark" type="range" min="10" max="60" step="5" value="20" />
       </div>
@@ -36,7 +36,7 @@ const fmt = (n: number) => formatNumberPL(n);
       <div class="calc-slider-group">
         <div class="calc-slider-head">
           <label for="calc-years">Okres spłaty</label>
-          <output id="calc-years-out" class="num">25 lat</output>
+          <output for="calc-years" id="calc-years-out" class="num">25 lat</output>
         </div>
         <input id="calc-years" class="styled-range styled-range-dark" type="range" min="10" max="30" step="1" value="25" />
       </div>
@@ -44,7 +44,7 @@ const fmt = (n: number) => formatNumberPL(n);
       <div class="calc-slider-group">
         <div class="calc-slider-head">
           <label for="calc-rate">Szacowane oprocentowanie (RRSO)</label>
-          <output id="calc-rate-out" class="num">7,2%</output>
+          <output for="calc-rate" id="calc-rate-out" class="num">7,2%</output>
         </div>
         <input id="calc-rate" class="styled-range styled-range-dark" type="range" min="5.0" max="9.5" step="0.1" value="7.2" />
       </div>

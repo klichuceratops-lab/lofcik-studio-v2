@@ -39,7 +39,7 @@ const itemListSchema = {
   breadcrumbs={breadcrumbs}
   customSchema={itemListSchema}
 >
-  <section class="surface-light-alt catalog-hero">
+  <section class="bp-surface-light catalog-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href={withBase('/')}>Strona główna</a>
@@ -68,6 +68,7 @@ const itemListSchema = {
 
   <section class="section surface-light">
     <div class="container">
+      <h2 class="sr-only">Filtry i lista mieszkań na sprzedaż</h2>
       <div class="cat-filters">
         <div class="cat-filter-group">
           <label for="cat-city">Miasto</label>
@@ -203,24 +204,28 @@ const itemListSchema = {
     return Array.from(document.querySelectorAll('#cat-grid .prop-card')) as HTMLElement[];
   }
 
+  let urlSyncTimer: number | undefined;
   function syncUrl(city: string, std: string, rooms: string, maxP: string, st: string, sort: string) {
-    const url = new URL(window.location.href);
-    const setOrDel = (k: string, v: string, def: string) =>
-      v === def ? url.searchParams.delete(k) : url.searchParams.set(k, v);
+    if (urlSyncTimer) window.clearTimeout(urlSyncTimer);
+    urlSyncTimer = window.setTimeout(() => {
+      const url = new URL(window.location.href);
+      const setOrDel = (k: string, v: string, def: string) =>
+        v === def ? url.searchParams.delete(k) : url.searchParams.set(k, v);
 
-    setOrDel('city', city, 'all');
-    setOrDel('standard', std, 'all');
-    setOrDel('rooms', rooms, 'all');
-    setOrDel('maxPrice', maxP, 'all');
-    setOrDel('status', st, 'all');
-    setOrDel('sort', sort, 'default');
-    if (city !== 'all' || !initDistrict) url.searchParams.delete('dzielnica');
-    window.history.replaceState({}, '', url.toString());
+      setOrDel('city', city, 'all');
+      setOrDel('standard', std, 'all');
+      setOrDel('rooms', rooms, 'all');
+      setOrDel('maxPrice', maxP, 'all');
+      setOrDel('status', st, 'all');
+      setOrDel('sort', sort, 'default');
+      if (city !== 'all' || !initDistrict) url.searchParams.delete('dzielnica');
+      window.history.replaceState({}, '', url.toString());
+    }, 150);
   }
 
   let activeDistrict = initDistrict;
-
   let isInitialApply = true;
+  let lastApplyTime = 0;
 
   function apply() {
     const city = citySel?.value || 'all';
@@ -230,6 +235,11 @@ const itemListSchema = {
     const maxPNum = maxP === 'all' ? Infinity : Number(maxP);
     const st = statusSel?.value || 'all';
     const sort = sortSel?.value || 'default';
+
+    const now = Date.now();
+    const isRapid = !isInitialApply && now - lastApplyTime < 450;
+    lastApplyTime = now;
+    grid?.classList.toggle('is-rapid', isRapid);
 
     cityPills.forEach((pill) => {
       pill.classList.toggle('is-active', pill.dataset.cityPill === city);
@@ -268,9 +278,9 @@ const itemListSchema = {
         (!activeDistrict || el.dataset.district === activeDistrict);
       el.hidden = !ok;
       if (ok) {
-        if (!isInitialApply) {
+        if (!isInitialApply && !isRapid) {
           el.classList.remove('panel-animate');
-          el.style.animationDelay = `${Math.min(shown * 35, 210)}ms`;
+          el.style.animationDelay = `${Math.min(shown * 30, 180)}ms`;
           void el.offsetWidth;
           el.classList.add('panel-animate');
         }

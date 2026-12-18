@@ -1,6 +1,7 @@
 /**
- * Lofcik Studio — Unified Architectural Motion Engine (v2.3)
- * Zero external deps, 60fps RAF-throttled, prefers-reduced-motion aware.
+ * Lofcik Studio — Unified Architectural Motion & UX Engine (v2.4)
+ * Strict WAI-ARIA tablist support, proximity spotlight, hero tilt, hover/touch prefetch,
+ * pointerdown fast response, rapid-action pacing, FAQ accordions & scroll reveals.
  */
 
 declare global {
@@ -31,7 +32,6 @@ function initRangeSliders(): void {
 function initSpotlights(reducedMotion: boolean, canHover: boolean): void {
   if (reducedMotion || !canHover) return;
 
-  // Grouped proximity spotlights (neighbor borders glow softly as cursor glides)
   document.querySelectorAll<HTMLElement>('[data-spotlight-group]').forEach((group) => {
     let rafId = 0;
     let lastX = 0;
@@ -77,7 +77,6 @@ function initSpotlights(reducedMotion: boolean, canHover: boolean): void {
     });
   });
 
-  // Standalone spotlight cards (outside any group)
   document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((el) => {
     if (el.closest('[data-spotlight-group]')) return;
 
@@ -145,9 +144,9 @@ function initTilt(reducedMotion: boolean, canHover: boolean): void {
       const rect = card.getBoundingClientRect();
       const px = (e.clientX - rect.left) / rect.width - 0.5;
       const py = (e.clientY - rect.top) / rect.height - 0.5;
-      targetRy = px * 7; // ±3.5deg
+      targetRy = px * 7;
       targetRx = -py * 7;
-      targetFx = -px * 12; // subtle opposite parallax
+      targetFx = -px * 12;
       targetFy = -py * 10;
       if (!rafId) rafId = requestAnimationFrame(apply);
     });
@@ -168,44 +167,81 @@ function initTilt(reducedMotion: boolean, canHover: boolean): void {
 }
 
 function initSlidingTabs(): void {
-  const containers = document.querySelectorAll<HTMLElement>('.seg-tabs, .ba-tabs');
-  containers.forEach((group) => {
-    const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('.seg-tab, .ba-tab'));
+  const shells = document.querySelectorAll<HTMLElement>('.seg-tabs-shell, .ba-tabs-shell');
+
+  shells.forEach((shell) => {
+    const tablist = shell.querySelector<HTMLElement>('[role="tablist"]');
+    if (!tablist) return;
+
+    const buttons = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     if (buttons.length < 2) return;
 
-    let indicator = group.querySelector<HTMLSpanElement>(':scope > .seg-indicator');
+    // Place indicator inside shell as a SIBLING of role="tablist" for strict WAI-ARIA compliance
+    let indicator = shell.querySelector<HTMLSpanElement>(':scope > .seg-indicator');
     if (!indicator) {
       indicator = document.createElement('span');
       indicator.className = 'seg-indicator';
       indicator.setAttribute('aria-hidden', 'true');
-      group.prepend(indicator);
+      shell.prepend(indicator);
     }
-    group.classList.add('has-indicator');
+    shell.classList.add('has-indicator');
+
+    const syncRovingTabindex = (activeBtn: HTMLButtonElement) => {
+      buttons.forEach((b) => {
+        b.setAttribute('tabindex', b === activeBtn ? '0' : '-1');
+      });
+    };
 
     const move = (instant = false) => {
-      const active = group.querySelector<HTMLButtonElement>('.is-active') || buttons[0];
+      const active =
+        buttons.find((b) => b.classList.contains('is-active') || b.getAttribute('aria-selected') === 'true') ||
+        buttons[0];
       if (!active || !indicator) return;
+
+      syncRovingTabindex(active);
+
+      const shellRect = shell.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      const left = activeRect.left - shellRect.left;
+      const width = activeRect.width;
+
       if (instant) {
         const prev = indicator.style.transition;
         indicator.style.transition = 'none';
-        indicator.style.width = `${active.offsetWidth}px`;
-        indicator.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+        indicator.style.width = `${width}px`;
+        indicator.style.transform = `translate3d(${left}px, 0, 0)`;
         void indicator.offsetWidth;
         indicator.style.transition = prev;
       } else {
-        indicator.style.width = `${active.offsetWidth}px`;
-        indicator.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+        indicator.style.width = `${width}px`;
+        indicator.style.transform = `translate3d(${left}px, 0, 0)`;
       }
     };
 
     move(true);
 
-    buttons.forEach((btn) => {
+    buttons.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
         requestAnimationFrame(() => move(false));
       });
+
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % buttons.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + buttons.length) % buttons.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = buttons.length - 1;
+
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          const target = buttons[nextIdx];
+          target.focus();
+          target.click();
+        }
+      });
     });
 
+    tablist.addEventListener('scroll', () => move(true), { passive: true });
     window.addEventListener('resize', () => move(true));
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => move(true)).catch(() => {});
@@ -213,20 +249,125 @@ function initSlidingTabs(): void {
   });
 }
 
+function initFastPress(): void {
+  const selector = '.seg-tab, .ba-tab, .bs-preset, .city-pill';
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(selector);
+      if (!target || target.disabled) return;
+      target.dataset.pdownHandled = String(Date.now());
+      target.click();
+    },
+    { capture: true }
+  );
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (e.detail === 0) return; // Allow keyboard Enter/Space clicks
+      const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(selector);
+      if (!target || !target.dataset.pdownHandled) return;
+      const elapsed = Date.now() - Number(target.dataset.pdownHandled);
+      delete target.dataset.pdownHandled;
+      if (elapsed < 600) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    { capture: true }
+  );
+}
+
 function initCheckboxBursts(): void {
+  let lastTickTime = 0;
+
   document.addEventListener('change', (e) => {
     const target = e.target as HTMLInputElement | null;
     if (!target || !target.matches('.ui-check-input')) return;
     const wrap = target.closest<HTMLElement>('.ui-check-wrap');
     if (!wrap) return;
 
+    const now = Date.now();
+    const isRapid = now - lastTickTime < 450;
+    lastTickTime = now;
+
+    wrap.classList.toggle('is-rapid', isRapid);
     wrap.classList.remove('is-just-checked');
-    if (target.checked) {
+    if (target.checked && !isRapid) {
       void wrap.offsetWidth;
       wrap.classList.add('is-just-checked');
       window.setTimeout(() => wrap.classList.remove('is-just-checked'), 650);
     }
   });
+}
+
+function initPrefetch(): void {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') return;
+
+  const prefetched = new Set<string>();
+  const hoverTimers = new WeakMap<HTMLAnchorElement, number>();
+
+  const prefetchUrl = (anchor: HTMLAnchorElement) => {
+    const rawHref = anchor.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+    let url: URL;
+    try {
+      url = new URL(anchor.href, window.location.href);
+    } catch {
+      return;
+    }
+    if (url.origin !== window.location.origin) return;
+    if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+
+    const clean = url.pathname + url.search;
+    if (prefetched.has(clean)) return;
+    prefetched.add(clean);
+
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = url.toString();
+    document.head.appendChild(link);
+  };
+
+  document.addEventListener(
+    'pointerenter',
+    (e) => {
+      const anchor = (e.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>('a[href]');
+      if (!anchor || hoverTimers.has(anchor)) return;
+      const timer = window.setTimeout(() => {
+        hoverTimers.delete(anchor);
+        prefetchUrl(anchor);
+      }, 65);
+      hoverTimers.set(anchor, timer);
+    },
+    { capture: true, passive: true }
+  );
+
+  document.addEventListener(
+    'pointerleave',
+    (e) => {
+      const anchor = (e.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>('a[href]');
+      if (!anchor) return;
+      const timer = hoverTimers.get(anchor);
+      if (timer) {
+        window.clearTimeout(timer);
+        hoverTimers.delete(anchor);
+      }
+    },
+    { capture: true, passive: true }
+  );
+
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      const anchor = (e.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>('a[href]');
+      if (anchor) prefetchUrl(anchor);
+    },
+    { capture: true, passive: true }
+  );
 }
 
 function initSmoothAccordions(reducedMotion: boolean): void {
@@ -263,7 +404,7 @@ function initSmoothAccordions(reducedMotion: boolean): void {
           if (anim) anim.cancel();
           anim = details.animate(
             { height: [startHeight, endHeight] },
-            { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
           );
           anim.onfinish = () => finish(true);
           anim.oncancel = () => {
@@ -278,7 +419,7 @@ function initSmoothAccordions(reducedMotion: boolean): void {
         if (anim) anim.cancel();
         anim = details.animate(
           { height: [startHeight, endHeight] },
-          { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
         );
         anim.onfinish = () => finish(false);
         anim.oncancel = () => {
@@ -332,7 +473,9 @@ export function initMotion(): void {
   initSpotlights(reducedMotion, canHover);
   initTilt(reducedMotion, canHover);
   initSlidingTabs();
+  initFastPress();
   initCheckboxBursts();
+  initPrefetch();
   initSmoothAccordions(reducedMotion);
   initScrollReveals();
 }

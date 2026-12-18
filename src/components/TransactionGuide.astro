@@ -82,17 +82,44 @@ const checklist = [
         <h2 id="guide-heading" class="guide-title">Jak przebiega transakcja krok po kroku</h2>
       </div>
 
-      <div class="seg-tabs" role="tablist" aria-label="Wybierz ścieżkę transakcji">
-        <button type="button" role="tab" aria-selected="true" class="seg-tab is-active" data-guide-tab="buy">
-          Kupuję mieszkanie
-        </button>
-        <button type="button" role="tab" aria-selected="false" class="seg-tab" data-guide-tab="sell">
-          Sprzedaję mieszkanie
-        </button>
+      <div class="seg-tabs-shell">
+        <div class="seg-tabs" role="tablist" aria-label="Wybierz ścieżkę transakcji">
+          <button
+            id="guide-tab-buy"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="guide-panel-buy"
+            tabindex="0"
+            class="seg-tab is-active"
+            data-guide-tab="buy"
+          >
+            Kupuję mieszkanie
+          </button>
+          <button
+            id="guide-tab-sell"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="guide-panel-sell"
+            tabindex="-1"
+            class="seg-tab"
+            data-guide-tab="sell"
+          >
+            Sprzedaję mieszkanie
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="guide-steps reveal-stagger" data-guide-panel="buy" data-spotlight-group>
+    <div
+      id="guide-panel-buy"
+      role="tabpanel"
+      aria-labelledby="guide-tab-buy"
+      class="guide-steps reveal-stagger"
+      data-guide-panel="buy"
+      data-spotlight-group
+    >
       {buySteps.map((s) => (
         <article class="step-card" data-spotlight="light">
           <span class="step-num num">{s.num}</span>
@@ -102,7 +129,15 @@ const checklist = [
       ))}
     </div>
 
-    <div class="guide-steps" data-guide-panel="sell" data-spotlight-group hidden>
+    <div
+      id="guide-panel-sell"
+      role="tabpanel"
+      aria-labelledby="guide-tab-sell"
+      class="guide-steps"
+      data-guide-panel="sell"
+      data-spotlight-group
+      hidden
+    >
       {sellSteps.map((s) => (
         <article class="step-card" data-spotlight="light">
           <span class="step-num num">{s.num}</span>
@@ -168,25 +203,32 @@ const checklist = [
 </section>
 
 <script>
-  const guideTabs = document.querySelectorAll<HTMLButtonElement>('[data-guide-tab]');
-  const guidePanels = document.querySelectorAll<HTMLElement>('[data-guide-panel]');
+  import { canStoreFunctional } from '../utils/consent';
 
-  guideTabs.forEach((tab) => {
+  const guideTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-guide-tab]'));
+  const guidePanels = document.querySelectorAll<HTMLElement>('[data-guide-panel]');
+  let activeGuideIdx = 0;
+
+  guideTabs.forEach((tab, idx) => {
     tab.addEventListener('click', () => {
+      if (idx === activeGuideIdx) return;
+      const dirClass = idx > activeGuideIdx ? 'panel-dir-right' : 'panel-dir-left';
+      activeGuideIdx = idx;
       const mode = tab.dataset.guideTab;
       guideTabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);
         t.setAttribute('aria-selected', String(active));
+        t.setAttribute('tabindex', active ? '0' : '-1');
       });
       guidePanels.forEach((p) => {
         const show = p.dataset.guidePanel === mode;
         p.hidden = !show;
         if (show) {
           p.classList.add('is-visible');
-          p.classList.remove('panel-animate');
+          p.classList.remove('panel-animate', 'panel-dir-right', 'panel-dir-left');
           void p.offsetWidth;
-          p.classList.add('panel-animate');
+          p.classList.add(dirClass);
         }
       });
     });
@@ -198,11 +240,28 @@ const checklist = [
   const chkFill = document.getElementById('chk-fill');
   const STORAGE_KEY = 'lofcik_doc_checklist_v1';
 
-  let savedIds: string[] = [];
-  try {
-    savedIds = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  } catch {
-    savedIds = [];
+  let memoryIds: string[] = [];
+
+  function readChecklist(): string[] {
+    if (!canStoreFunctional()) return [...memoryIds];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const list = Array.isArray(parsed) ? parsed : [];
+      memoryIds = list;
+      return list;
+    } catch {
+      return [...memoryIds];
+    }
+  }
+
+  function writeChecklist(list: string[]) {
+    memoryIds = [...list];
+    if (!canStoreFunctional()) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch {
+      // Ignore storage quota errors
+    }
   }
 
   let prevDone = 0;
@@ -240,9 +299,10 @@ const checklist = [
     prevDone = done;
   }
 
+  const initialIds = readChecklist();
   chkInputs.forEach((input) => {
     const id = input.dataset.chkId || '';
-    if (savedIds.includes(id)) input.checked = true;
+    if (initialIds.includes(id)) input.checked = true;
     syncCardState(input);
 
     input.addEventListener('change', () => {
@@ -250,14 +310,23 @@ const checklist = [
       const current = Array.from(chkInputs)
         .filter((i) => i.checked)
         .map((i) => i.dataset.chkId || '');
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
-      } catch {
-        // Ignore storage quota errors
-      }
+      writeChecklist(current);
       updateChecklistUI(true);
     });
   });
+
+  window.addEventListener('lofcik:consent-change', ((e: CustomEvent<{ functional: boolean }>) => {
+    if (e.detail?.functional && memoryIds.length > 0) {
+      writeChecklist(memoryIds);
+    } else if (!e.detail?.functional) {
+      memoryIds = [];
+      chkInputs.forEach((i) => {
+        i.checked = false;
+        syncCardState(i);
+      });
+      updateChecklistUI(false);
+    }
+  }) as EventListener);
 
   updateChecklistUI(false);
 </script>

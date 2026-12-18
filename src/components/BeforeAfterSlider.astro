@@ -28,22 +28,27 @@ const cases = [
         <span class="eyebrow">Zobacz różnicę</span>
         <h2 class="ba-title">Przed i po zmianie</h2>
       </div>
-      <div class="ba-tabs" role="tablist" aria-label="Wybierz realizację">
-        {cases.map((item, idx) => (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            class:list={['ba-tab', idx === 0 && 'is-active']}
-            data-ba-index={idx}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div class="ba-tabs-shell seg-tabs-shell">
+        <div class="ba-tabs" role="tablist" aria-label="Wybierz realizację">
+          {cases.map((item, idx) => (
+            <button
+              id={`ba-tab-${idx}`}
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls="ba-panel"
+              tabindex={idx === 0 ? 0 : -1}
+              class:list={['ba-tab', idx === 0 && 'is-active']}
+              data-ba-index={idx}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
 
-    <div class="ba-card">
+    <div id="ba-panel" role="tabpanel" aria-labelledby="ba-tab-0" class="ba-card">
       <div id="ba-slider" class="ba-viewport" role="group" aria-label="Porównanie przed i po">
         <img
           id="ba-after-img"
@@ -102,6 +107,7 @@ const cases = [
   const beforeLayer = document.getElementById('ba-before-layer');
   const divider = document.getElementById('ba-divider');
   const viewport = document.getElementById('ba-slider');
+  const panel = document.getElementById('ba-panel');
   const beforeImg = document.getElementById('ba-before-img');
   const afterImg = document.getElementById('ba-after-img');
   const summaryEl = document.getElementById('ba-summary');
@@ -161,9 +167,12 @@ const cases = [
       tabs.forEach((t) => {
         t.classList.remove('is-active');
         t.setAttribute('aria-selected', 'false');
+        t.setAttribute('tabindex', '-1');
       });
       tab.classList.add('is-active');
       tab.setAttribute('aria-selected', 'true');
+      tab.setAttribute('tabindex', '0');
+      if (panel) panel.setAttribute('aria-labelledby', `ba-tab-${idx}`);
 
       if (viewport) {
         viewport.classList.remove('is-switching');
@@ -205,6 +214,11 @@ const cases = [
     margin-top: 0.45rem;
   }
 
+  .ba-tabs-shell {
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+  }
+
   .ba-tabs {
     position: relative;
     display: inline-flex;
@@ -225,7 +239,7 @@ const cases = [
 
   .ba-tab {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     padding: 0.55rem 1rem;
     font-size: var(--text-xs);
     font-weight: 600;
@@ -246,12 +260,12 @@ const cases = [
     color: #ffffff;
   }
 
-  :global(.ba-tabs.has-indicator > .seg-indicator) {
+  :global(.ba-tabs-shell.has-indicator > .seg-indicator) {
     background: var(--ink-on-light);
     box-shadow: 0 3px 10px rgba(17, 17, 16, 0.2);
   }
 
-  :global(.ba-tabs.has-indicator) .ba-tab.is-active {
+  :global(.ba-tabs-shell.has-indicator) .ba-tab.is-active {
     background: transparent;
     color: #ffffff;
   }

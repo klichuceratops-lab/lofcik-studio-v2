@@ -68,41 +68,51 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
         <svg
           class="map-svg"
           viewBox="0 0 560 360"
-          role="img"
+          role="group"
           aria-label="Schematyczna mapa obszaru działania Lofcik Studio: Tarnowskie Góry, Bytom Miechowice, Stroszek, Radzionków i Piekary Śląskie"
         >
-          <!-- Subtle regional zone blobs -->
-          <ellipse cx="255" cy="145" rx="145" ry="72" class="zone-blob zone-tg" />
-          <ellipse cx="265" cy="272" rx="108" ry="52" class="zone-blob zone-bytom" />
-          <ellipse cx="430" cy="246" rx="88" ry="54" class="zone-blob zone-okolice" />
+          <defs>
+            <pattern id="bp-map-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(17,17,16,0.055)" stroke-width="0.8" />
+            </pattern>
+          </defs>
 
-          <!-- Subtle green forest patches -->
-          <path d="M88 65 Q138 40 186 85 Q156 115 96 95 Z" class="forest-patch" />
-          <path d="M126 278 Q166 258 194 294 Q170 322 120 306 Z" class="forest-patch" />
-          <path d="M312 204 Q345 198 356 226 Q326 238 302 222 Z" class="forest-patch" />
+          <g aria-hidden="true">
+            <rect width="560" height="360" fill="url(#bp-map-grid)" />
 
-          <!-- Major roads: DK11, DK88, A1 -->
-          <path pathLength="100" d="M60 95 Q225 120 295 195 Q340 245 318 340" class="road-line road-1" />
-          <path pathLength="100" d="M40 288 Q170 282 260 302 Q360 318 525 295" class="road-line road-2" />
-          <path pathLength="100" d="M490 35 Q470 150 432 230 Q395 305 385 350" class="road-line road-highway road-3" />
+            <!-- Subtle regional zone blobs -->
+            <ellipse cx="255" cy="145" rx="145" ry="72" class="zone-blob zone-tg" />
+            <ellipse cx="265" cy="272" rx="108" ry="52" class="zone-blob zone-bytom" />
+            <ellipse cx="430" cy="246" rx="88" ry="54" class="zone-blob zone-okolice" />
 
-          <!-- Road shields -->
-          <g class="road-label">
-            <rect x="78" y="84" width="38" height="18" rx="4" />
-            <text x="97" y="96.5" text-anchor="middle">DK11</text>
+            <!-- Subtle green forest patches -->
+            <path d="M88 65 Q138 40 186 85 Q156 115 96 95 Z" class="forest-patch" />
+            <path d="M126 278 Q166 258 194 294 Q170 322 120 306 Z" class="forest-patch" />
+            <path d="M312 204 Q345 198 356 226 Q326 238 302 222 Z" class="forest-patch" />
+
+            <!-- Major roads: DK11, DK88, A1 -->
+            <path pathLength="100" d="M60 95 Q225 120 295 195 Q340 245 318 340" class="road-line road-1" />
+            <path pathLength="100" d="M40 288 Q170 282 260 302 Q360 318 525 295" class="road-line road-2" />
+            <path pathLength="100" d="M490 35 Q470 150 432 230 Q395 305 385 350" class="road-line road-highway road-3" />
+
+            <!-- Road shields -->
+            <g class="road-label">
+              <rect x="78" y="84" width="38" height="18" rx="4" />
+              <text x="97" y="96.5" text-anchor="middle">DK11</text>
+            </g>
+            <g class="road-label">
+              <rect x="76" y="276" width="38" height="18" rx="4" />
+              <text x="95" y="288.5" text-anchor="middle">DK88</text>
+            </g>
+            <g class="road-label road-label-a1">
+              <rect x="466" y="56" width="30" height="18" rx="4" />
+              <text x="481" y="68.5" text-anchor="middle">A1</text>
+            </g>
+
+            <!-- Zone titles -->
+            <text x="252" y="84" class="zone-title" text-anchor="middle">TARNOWSKIE GÓRY</text>
+            <text x="258" y="330" class="zone-title" text-anchor="middle">BYTOM</text>
           </g>
-          <g class="road-label">
-            <rect x="76" y="276" width="38" height="18" rx="4" />
-            <text x="95" y="288.5" text-anchor="middle">DK88</text>
-          </g>
-          <g class="road-label road-label-a1">
-            <rect x="466" y="56" width="30" height="18" rx="4" />
-            <text x="481" y="68.5" text-anchor="middle">A1</text>
-          </g>
-
-          <!-- Zone titles -->
-          <text x="252" y="84" class="zone-title" text-anchor="middle">TARNOWSKIE GÓRY</text>
-          <text x="258" y="330" class="zone-title" text-anchor="middle">BYTOM</text>
 
           <!-- Interactive location pins -->
           {mapItems.map((item) => {
@@ -121,7 +131,7 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
                 <circle r="15" class="pin-pulse pin-pulse-2" />
                 <circle r="7.5" class="pin-dot" />
                 <circle r="2.6" class="pin-core" />
-                <text x={item.mapLabelOffsetX} y={item.mapLabelOffsetY} text-anchor="middle" class="pin-label">
+                <text x={item.mapLabelOffsetX} y={item.mapLabelOffsetY} text-anchor="middle" class="pin-label" aria-hidden="true">
                   {item.mapLabel}
                 </text>
               </g>
@@ -130,16 +140,20 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
         </svg>
 
         <!-- Quick chips below map for effortless mobile tapping -->
-        <div class="map-chips" role="tablist" aria-label="Szybki wybór lokalizacji">
-          {mapItems.map((item) => (
-            <button
-              type="button"
-              class:list={['map-chip', item.slug === defaultItem.slug && 'is-active']}
-              data-map-chip={item.slug}
-            >
-              {item.zone === 'bytom' ? `Bytom · ${item.slug === 'bytom-stroszek-sucha-gora' ? 'Stroszek' : item.name}` : item.name}
-            </button>
-          ))}
+        <div class="map-chips" role="group" aria-label="Szybki wybór lokalizacji">
+          {mapItems.map((item) => {
+            const isSelected = item.slug === defaultItem.slug;
+            return (
+              <button
+                type="button"
+                class:list={['map-chip', isSelected && 'is-active']}
+                aria-pressed={isSelected ? 'true' : 'false'}
+                data-map-chip={item.slug}
+              >
+                {item.zone === 'bytom' ? `Bytom · ${item.slug === 'bytom-stroszek-sucha-gora' ? 'Stroszek' : item.name}` : item.name}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -214,7 +228,11 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
         p.classList.toggle('is-active', active);
         p.setAttribute('aria-pressed', String(active));
       });
-      chips.forEach((c) => c.classList.toggle('is-active', c.dataset.mapChip === slug));
+      chips.forEach((c) => {
+        const active = c.dataset.mapChip === slug;
+        c.classList.toggle('is-active', active);
+        c.setAttribute('aria-pressed', String(active));
+      });
 
       const setText = (k: string, v: string) => {
         const el = card?.querySelector(`[data-mc="${k}"]`);

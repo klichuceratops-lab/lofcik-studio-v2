@@ -134,6 +134,11 @@ const targetEmail = SITE_CONFIG.contact.email;
     </span>
   </label>
 
+  <p class="lead-min-note">
+    Minimalizacja danych: zbieramy wyłącznie informacje potrzebne do odpowiedzi (e-mail jest opcjonalny).
+    Zasady i zwroty: <a href={withBase('/regulamin')}>Regulamin</a>.
+  </p>
+
   <div class="lead-submit-row">
     <button type="submit" class="btn btn-primary" style={compact ? 'width: 100%;' : undefined}>
       {submitLabel}
@@ -186,6 +191,7 @@ const targetEmail = SITE_CONFIG.contact.email;
 
     const feedback = form.querySelector<HTMLElement>('.lead-feedback');
     const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    let activeCtrl: AbortController | null = null;
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -200,7 +206,13 @@ const targetEmail = SITE_CONFIG.contact.email;
       const web3Key = form.dataset.web3Key || '';
       const fallbackEmail = form.dataset.fallbackEmail || 'kontakt@lofcikstudio.pl';
 
-      if (submitBtn) submitBtn.setAttribute('disabled', 'true');
+      if (activeCtrl) activeCtrl.abort();
+      activeCtrl = new AbortController();
+
+      if (submitBtn) {
+        submitBtn.setAttribute('disabled', 'true');
+        submitBtn.classList.add('is-loading');
+      }
 
       try {
         if (web3Key) {
@@ -209,6 +221,7 @@ const targetEmail = SITE_CONFIG.contact.email;
           const res = await fetch('https://api.web3forms.com/submit', {
             method: 'POST',
             body: data,
+            signal: activeCtrl.signal,
           });
           if (!res.ok) throw new Error('Network error');
           if (feedback) {
@@ -237,7 +250,8 @@ const targetEmail = SITE_CONFIG.contact.email;
           }
           form.reset();
         }
-      } catch {
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError') return;
         if (feedback) {
           feedback.hidden = false;
           feedback.className = 'lead-feedback is-error';
@@ -245,7 +259,11 @@ const targetEmail = SITE_CONFIG.contact.email;
             'Nie udało się wysłać formularza. Zadzwoń do nas bezpośrednio lub napisz na adres e-mail podany obok.';
         }
       } finally {
-        if (submitBtn) submitBtn.removeAttribute('disabled');
+        activeCtrl = null;
+        if (submitBtn) {
+          submitBtn.removeAttribute('disabled');
+          submitBtn.classList.remove('is-loading');
+        }
       }
     });
   });
@@ -288,9 +306,17 @@ const targetEmail = SITE_CONFIG.contact.email;
     line-height: 1.5;
   }
 
-  .lead-consent a {
+  .lead-consent a,
+  .lead-min-note a {
     color: var(--brick-deep);
     text-decoration: underline;
+  }
+
+  .lead-min-note {
+    font-size: 0.72rem;
+    color: var(--ink-on-light-muted);
+    margin-top: -0.45rem;
+    line-height: 1.45;
   }
 
   .lead-submit-row {

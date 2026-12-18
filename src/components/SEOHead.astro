@@ -40,7 +40,7 @@ const resolvedPreloadImage = preloadImage ? withBase(preloadImage) : undefined;
 
 const localBusinessSchema = {
   '@context': 'https://schema.org',
-  '@type': ['RealEstateAgent', 'HomeAndConstructionBusiness'],
+  '@type': 'RealEstateAgent',
   '@id': `${SITE_CONFIG.url}/#organization`,
   name: SITE_CONFIG.name,
   legalName: SITE_CONFIG.legalName,
@@ -132,6 +132,7 @@ const googleFontsUrl =
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
+<meta name="author" content={SITE_CONFIG.legalName} />
 <link rel="canonical" href={canonicalURL} />
 
 {noindex ? (
@@ -153,16 +154,29 @@ const googleFontsUrl =
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={absoluteOgImage} />
+<meta property="og:image:width" content="1344" />
+<meta property="og:image:height" content="840" />
 <meta property="og:image:alt" content={fullTitle} />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={absoluteOgImage} />
+<meta name="twitter:image:alt" content={fullTitle} />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href={googleFontsUrl} />
+<link rel="preload" as="style" href={googleFontsUrl} />
+<link id="gf-css" rel="stylesheet" href={googleFontsUrl} media="print" />
+<script is:inline>
+  (function () {
+    var l = document.getElementById('gf-css');
+    if (!l) return;
+    if (l.sheet) { l.media = 'all'; return; }
+    l.addEventListener('load', function () { l.media = 'all'; });
+  })();
+</script>
+<noscript><link rel="stylesheet" href={googleFontsUrl} /></noscript>
 
 {resolvedPreloadImage && (
   <link rel="preload" as="image" href={resolvedPreloadImage} fetchpriority="high" />

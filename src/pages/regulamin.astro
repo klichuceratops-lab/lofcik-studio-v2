@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+import { withBase } from '../utils/paths';
+
+const breadcrumbs = [
+  { name: 'Strona główna', url: '/' },
+  { name: 'Regulamin i polityka zwrotów', url: '/regulamin' },
+];
+---
+
+<BaseLayout
+  title="Regulamin serwisu i polityka zwrotów"
+  description="Regulamin serwisu Lofcik Studio Grzegorz Kuciczek, zasady rezerwacji mieszkań, rozróżnienie zaliczki i zadatku, polityka zwrotów oraz prawa autorskie."
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section bp-surface-light" style="padding-block: 3.25rem; border-bottom: 1px solid var(--border-light);">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={withBase('/')}>Strona główna</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>Regulamin i zwroty</span>
+      </nav>
+      <h1 style="font-size: var(--text-3xl);">Regulamin serwisu i polityka zwrotów</h1>
+    </div>
+  </section>
+
+  <section class="section surface-light">
+    <div class="container prose" style="max-width: 52rem;">
+      <h2>1. Dane usługodawcy</h2>
+      <p>
+        Właścicielem i administratorem serwisu <strong>{SITE_CONFIG.url}</strong> jest <strong>{SITE_CONFIG.legalName}</strong>, z siedzibą przy {SITE_CONFIG.company.street}, {SITE_CONFIG.company.postalCode} {SITE_CONFIG.company.city}, woj. {SITE_CONFIG.company.region}, wpisany do CEIDG pod numerem NIP: <strong>{SITE_CONFIG.company.nip}</strong>, REGON: <strong>{SITE_CONFIG.company.regon}</strong>. Kontakt: <a href={`mailto:${SITE_CONFIG.contact.email}`} style="color: var(--brick-deep); text-decoration: underline;">{SITE_CONFIG.contact.email}</a>, tel. {SITE_CONFIG.contact.phoneDisplay}.
+      </p>
+
+      <h2>2. Charakter serwisu i brak sprzedaży online</h2>
+      <p>
+        Serwis pełni funkcję informacyjnego katalogu mieszkań należących do {SITE_CONFIG.name} oraz punktu kontaktu dla osób zainteresowanych bezpośrednim zakupem lub sprzedażą lokalu. Prezentowane opisy, ceny i zestawienia nie stanowią oferty handlowej w rozumieniu art. 66 Kodeksu cywilnego, lecz zaproszenie do zawarcia umowy (art. 71 KC). W serwisie nie są przyjmowane płatności elektroniczne ani nie działa koszyk zakupowy.
+      </p>
+
+      <h2>3. Usługi elektroniczne i kalkulatory</h2>
+      <p>
+        Za pośrednictwem strony udostępniamy bezpłatne narzędzia: formularz kontaktowy, formularz zgłoszenia mieszkania do wyceny, schowek porównywarki ofert, checklistę dokumentów oraz kalkulatory orientacyjne (prowizji, podatku PCC, taksy notarialnej i raty kredytu). Wyliczenia kalkulatorów mają charakter wyłącznie poglądowy i nie stanowią porady prawnej, podatkowej ani oferty kredytowej.
+      </p>
+
+      <h2>4. Rezerwacje, zadatki i polityka zwrotów / odstąpień</h2>
+      <p>
+        Ewentualna rezerwacja wybranego mieszkania odbywa się wyłącznie w drodze indywidualnej, pisemnej umowy rezerwacyjnej lub przedwstępnej (w formie cywilnoprawnej bądź aktu notarialnego), z zachowaniem przejrzystych zasad rozliczeń:
+      </p>
+      <ul>
+        <li><strong>Zaliczka:</strong> podlega zwrotowi w całości, jeżeli nie dojdzie do zawarcia umowy przyrzeczonej z przyczyn przewidzianych w umowie (np. uzyskania negatywnej decyzji kredytowej przy spełnieniu wymogów złożenia wniosków).</li>
+        <li><strong>Zadatek (art. 394 KC):</strong> jego zasady i konsekwencje rezygnacji każdej ze stron określane są wyraźnie w treści podpisywanej umowy przedwstępnej — przed jej podpisaniem klient otrzymuje projekt do spokojnej lektury.</li>
+        <li><strong>Brak opłat za oględziny i wycenę:</strong> kontakt, prezentacja mieszkania oraz przygotowanie propozycji zakupu nieruchomości są w pełni bezpłatne i niezobowiązujące.</li>
+        <li><strong>Odstąpienie od usług elektronicznych:</strong> użytkownik może w każdej chwili zaprzestać korzystania z serwisu, usunąć lokalnie zapisane dane w <button type="button" onclick="window.lofcikOpenCookies && window.lofcikOpenCookies()" style="background:none;border:0;padding:0;color:var(--brick-deep);text-decoration:underline;font-weight:600;cursor:pointer;">ustawieniach cookies</button> lub zażądać usunięcia danych z korespondencji.</li>
+      </ul>
+
+      <h2>5. Reklamacje</h2>
+      <p>
+        Uwagi i reklamacje dotyczące działania serwisu lub obsługi zapytań można zgłaszać mailowo na adres <a href={`mailto:${SITE_CONFIG.contact.email}`} style="color: var(--brick-deep); text-decoration: underline;">{SITE_CONFIG.contact.email}</a> lub listownie na adres siedziby. Na zgłoszenia odpowiadamy w terminie do 14 dni kalendarzowych.
+      </p>
+
+      <h2>6. Prawa autorskie i charakter grafik</h2>
+      <p>
+        Układ strony, teksty, logotyp oraz materiały graficzne podlegają ochronie prawnej. Zdjęcia wnętrz i wizualizacje „przed i po” mają charakter poglądowy — ostateczny stan techniczny i wyposażenie danego mieszkania każdorazowo weryfikowany jest podczas osobistych oględzin i potwierdzany w protokole zdawczo-odbiorczym.
+      </p>
+
+      <p style="margin-top: 2rem; font-size: var(--text-sm);">
+        Zobacz również: <a href={withBase('/polityka-prywatnosci')} style="color: var(--brick-deep); text-decoration: underline;">Polityka prywatności (RODO)</a> oraz <a href={withBase('/polityka-cookies')} style="color: var(--brick-deep); text-decoration: underline;">Polityka cookies</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
