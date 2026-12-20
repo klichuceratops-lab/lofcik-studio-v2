@@ -8,12 +8,17 @@ const breadcrumbs = [
   { name: 'Strona główna', url: '/' },
   { name: 'Kontakt', url: '/kontakt' },
 ];
+
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  `${SITE_CONFIG.company.street}, ${SITE_CONFIG.company.postalCode} ${SITE_CONFIG.company.city}`
+)}`;
 ---
 
 <BaseLayout
   title="Kontakt — Umów prezentację mieszkania lub wycenę"
   description="Kontakt z Lofcik Studio Grzegorz Kuciczek (Tarnowskie Góry, Bytom Miechowice / Stroszek, Radzionków, Piekary Śląskie). Umów oględziny lub zgłoś lokal do bezpośredniego zakupu."
   breadcrumbs={breadcrumbs}
+  mobileCta={{ label: 'Napisz wiadomość', href: '#formularz' }}
 >
   <section class="section bp-surface-light contact-hero">
     <div class="container">
@@ -32,20 +37,26 @@ const breadcrumbs = [
 
   <section class="section surface-light">
     <div class="container contact-grid">
-      <div class="contact-info" data-spotlight-group>
-        <a href={SITE_CONFIG.contact.phoneHref} class="contact-card" data-spotlight="light">
+      <div class="contact-info">
+        <a href={SITE_CONFIG.contact.phoneHref} class="contact-card">
           <span>Telefon bezpośredni</span>
           <strong class="num">{SITE_CONFIG.contact.phoneDisplay}</strong>
           <small>{SITE_CONFIG.contact.hours}</small>
         </a>
 
-        <a href={`mailto:${SITE_CONFIG.contact.email}`} class="contact-card" data-spotlight="light">
+        <a href={SITE_CONFIG.contact.whatsappHref} target="_blank" rel="noopener noreferrer" class="contact-card">
+          <span>WhatsApp</span>
+          <strong>Napisz wiadomość</strong>
+          <small>Szybki kontakt — możesz od razu wysłać zdjęcia lokalu</small>
+        </a>
+
+        <a href={`mailto:${SITE_CONFIG.contact.email}`} class="contact-card">
           <span>Poczta elektroniczna</span>
           <strong>{SITE_CONFIG.contact.email}</strong>
           <small>Odpowiadamy zazwyczaj w ciągu kilku godzin</small>
         </a>
 
-        <div class="contact-ceidg bp-surface-dark surface-dark num" data-spotlight="dark">
+        <div class="contact-ceidg bp-surface-dark surface-dark num">
           <span class="eyebrow">Dane rejestrowe (CEIDG)</span>
           <h2>{SITE_CONFIG.legalName}</h2>
           <p>
@@ -55,6 +66,9 @@ const breadcrumbs = [
           <p style="margin-top: 0.75rem; color: var(--ink-on-dark);">
             NIP: {SITE_CONFIG.company.nip} &middot; REGON: {SITE_CONFIG.company.regon}
           </p>
+          <a href={mapsUrl} target="_blank" rel="noopener noreferrer" class="contact-map-link">
+            Pokaż na Mapach Google &rarr;
+          </a>
         </div>
       </div>
 
@@ -157,6 +171,20 @@ const breadcrumbs = [
   .contact-ceidg p {
     font-size: var(--text-sm);
     color: var(--ink-on-dark-muted);
+  }
+
+  .contact-map-link {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--brass);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .contact-map-link:hover {
+    color: #ffffff;
   }
 
   .contact-form-panel {

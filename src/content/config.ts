@@ -17,7 +17,7 @@ const mieszkaniaCollection = defineCollection({
     streetHint: z.string(),
 
     price: z.number(),
-    pricePerM2: z.number(),
+    pricePerM2: z.number().optional(),
     area: z.number(),
     rooms: z.number(),
     floor: z.string(),
@@ -28,6 +28,7 @@ const mieszkaniaCollection = defineCollection({
     completionDate: z.string(),
 
     coverImage: z.string(),
+    floorPlanImage: z.string().optional(),
     beforeImage: z.string().optional(),
     afterImage: z.string().optional(),
     gallery: z.array(

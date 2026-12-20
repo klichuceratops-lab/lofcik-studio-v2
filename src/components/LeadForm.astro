@@ -30,6 +30,8 @@ const targetEmail = SITE_CONFIG.contact.email;
   data-mode={mode}
   data-web3-key={web3Key}
   data-fallback-email={targetEmail}
+  data-fallback-phone={SITE_CONFIG.contact.phoneHref}
+  data-fallback-phone-display={SITE_CONFIG.contact.phoneDisplay}
   novalidate
 >
   <input type="text" name="botcheck" tabindex="-1" autocomplete="off" style="display:none;" />
@@ -46,7 +48,7 @@ const targetEmail = SITE_CONFIG.contact.email;
   </div>
 
   {mode === 'buyout' ? (
-    <div class="lead-row-2">
+    <>
       <div class="field-group">
         <label class="field-label" for={`${formId}-location`}>Miasto / dzielnica *</label>
         <input
@@ -62,15 +64,15 @@ const targetEmail = SITE_CONFIG.contact.email;
         <label class="field-label" for={`${formId}-condition`}>Stan mieszkania</label>
         <select id={`${formId}-condition`} name="condition" class="field-select">
           <option value="Do generalnego remontu">Do generalnego remontu</option>
-          <option value="Do odświeżenia / starszy standard">Do odświeżenia / starszy standard</option>
-          <option value="Zadbane / gotowe do zamieszkania">Zadbane / gotowe do zamieszkania</option>
+          <option value="Do odświeżenia / starszy standard">Do odświeżenia / starsze</option>
+          <option value="Zadbane / gotowe do zamieszkania">Zadbane / do zamieszkania</option>
           <option value="Mieszkanie ze spadku / ze starymi meblami">Ze spadku / ze starymi meblami</option>
-          <option value="Trudny stan prawny lub zadłużenie">Trudny stan prawny / zadłużenie</option>
+          <option value="Trudny stan prawny lub zadłużenie">Stan prawny / zadłużenie</option>
         </select>
       </div>
-    </div>
+    </>
   ) : !compact ? (
-    <div class="lead-row-2">
+    <>
       <div class="field-group">
         <label class="field-label" for={`${formId}-email`}>Adres e-mail (opcjonalnie)</label>
         <input id={`${formId}-email`} name="email" type="email" placeholder="jan@przyklad.pl" class="field-input" />
@@ -79,18 +81,18 @@ const targetEmail = SITE_CONFIG.contact.email;
         <label class="field-label" for={`${formId}-topic`}>Temat rozmowy</label>
         <select id={`${formId}-topic`} name="topic" class="field-select">
           <option value="Prezentacja mieszkania" selected={defaultTopic === 'Prezentacja mieszkania'}>
-            Umówienie prezentacji mieszkania
+            Prezentacja mieszkania
           </option>
           <option value="Rezerwacja przedpremierowa" selected={defaultTopic === 'Rezerwacja przedpremierowa'}>
-            Zapytanie o mieszkanie w przygotowaniu
+            Mieszkanie w przygotowaniu
           </option>
           <option value="Sprzedaż mieszkania" selected={defaultTopic === 'Sprzedaż mieszkania'}>
-            Chcę sprzedać swoje mieszkanie
+            Sprzedaż mojego mieszkania
           </option>
           <option value="Inne pytanie">Inne pytanie</option>
         </select>
       </div>
-    </div>
+    </>
   ) : null}
 
   <div class="field-group">
@@ -118,15 +120,6 @@ const targetEmail = SITE_CONFIG.contact.email;
           <path d="M5 13l4.2 4.2L19 7.2" />
         </svg>
       </span>
-      <span class="ui-check-ripple" aria-hidden="true"></span>
-      <span class="ui-check-sparks" aria-hidden="true">
-        <i style="--sx: -18px; --sy: -14px;"></i>
-        <i style="--sx: 0px; --sy: -20px;"></i>
-        <i style="--sx: 18px; --sy: -14px;"></i>
-        <i style="--sx: 18px; --sy: 14px;"></i>
-        <i style="--sx: 0px; --sy: 20px;"></i>
-        <i style="--sx: -18px; --sy: 14px;"></i>
-      </span>
     </span>
     <span>
       Wyrażam zgodę na kontakt zwrotny w sprawie zapytania zgodnie z
@@ -136,7 +129,7 @@ const targetEmail = SITE_CONFIG.contact.email;
 
   <p class="lead-min-note">
     Minimalizacja danych: zbieramy wyłącznie informacje potrzebne do odpowiedzi (e-mail jest opcjonalny).
-    Zasady i zwroty: <a href={withBase('/regulamin')}>Regulamin</a>.
+    Zasady serwisu: <a href={withBase('/regulamin')}>Regulamin</a>.
   </p>
 
   <div class="lead-submit-row">
@@ -150,7 +143,7 @@ const targetEmail = SITE_CONFIG.contact.email;
 </form>
 
 <script>
-  // URL prefill support (from CompareBar, Calculator, or property cards)
+  // URL prefill support (from Calculator or property links)
   const urlParams = new URLSearchParams(window.location.search);
 
   document.querySelectorAll<HTMLFormElement>('.lead-form').forEach((form) => {
@@ -185,7 +178,7 @@ const targetEmail = SITE_CONFIG.contact.email;
         if (match) topicSel.value = match.value;
       }
       if (oferty && msgEl && !msgEl.value) {
-        msgEl.value = `Dzień dobry, interesują mnie zapisane oferty: ${oferty}. Proszę o kontakt w sprawie prezentacji.`;
+        msgEl.value = `Dzień dobry, interesują mnie oferty: ${oferty}. Proszę o kontakt w sprawie prezentacji.`;
       }
     }
 
@@ -205,6 +198,8 @@ const targetEmail = SITE_CONFIG.contact.email;
 
       const web3Key = form.dataset.web3Key || '';
       const fallbackEmail = form.dataset.fallbackEmail || 'kontakt@lofcikstudio.pl';
+      const fallbackPhone = form.dataset.fallbackPhone || 'tel:+48500600700';
+      const fallbackPhoneDisplay = form.dataset.fallbackPhoneDisplay || '+48 500 600 700';
 
       if (activeCtrl) activeCtrl.abort();
       activeCtrl = new AbortController();
@@ -217,13 +212,14 @@ const targetEmail = SITE_CONFIG.contact.email;
       try {
         if (web3Key) {
           data.append('access_key', web3Key);
-          data.append('subject', `Nowe zapytanie ze strony Lofcik Studio (${data.get('name')})`);
+          data.append('subject', `Nowe zapytanie ze strony Lofcik Studio (${String(data.get('name') || '')})`);
           const res = await fetch('https://api.web3forms.com/submit', {
             method: 'POST',
             body: data,
             signal: activeCtrl.signal,
           });
-          if (!res.ok) throw new Error('Network error');
+          const payload = (await res.json().catch(() => null)) as { success?: boolean } | null;
+          if (!res.ok || !payload?.success) throw new Error('Submit failed');
           if (feedback) {
             feedback.hidden = false;
             feedback.className = 'lead-feedback is-success';
@@ -232,23 +228,66 @@ const targetEmail = SITE_CONFIG.contact.email;
           }
           form.reset();
         } else {
+          const emailVal = String(data.get('email') || '').trim();
           const summary = [
-            `Imię: ${data.get('name') || ''}`,
-            `Telefon: ${data.get('phone') || ''}`,
-            data.get('location') ? `Lokalizacja: ${data.get('location')}` : '',
-            data.get('condition') ? `Stan: ${data.get('condition')}` : '',
-            data.get('topic') ? `Temat: ${data.get('topic')}` : '',
-            `Wiadomość: ${data.get('message') || ''}`,
+            `Imię: ${String(data.get('name') || '')}`,
+            `Telefon: ${String(data.get('phone') || '')}`,
+            emailVal ? `E-mail: ${emailVal}` : '',
+            data.get('location') ? `Lokalizacja: ${String(data.get('location'))}` : '',
+            data.get('condition') ? `Stan: ${String(data.get('condition'))}` : '',
+            data.get('topic') ? `Temat: ${String(data.get('topic'))}` : '',
+            `Wiadomość: ${String(data.get('message') || '')}`,
           ]
             .filter(Boolean)
             .join('\n');
 
           if (feedback) {
             feedback.hidden = false;
-            feedback.className = 'lead-feedback is-success';
-            feedback.innerHTML = `Zgłoszenie przyjęte. Aby wysłać je również bezpośrednio ze swojej poczty, kliknij <a href="mailto:${fallbackEmail}?subject=${encodeURIComponent('Zapytanie — Lofcik Studio')}&body=${encodeURIComponent(summary)}" style="text-decoration:underline;font-weight:700;">otwórz wiadomość e-mail</a> lub zadzwoń bezpośrednio.`;
+            feedback.className = 'lead-feedback is-info';
+            feedback.textContent = '';
+
+            const intro = document.createElement('p');
+            intro.textContent =
+              'Automatyczna wysyłka przez formularz nie jest jeszcze aktywna — Twoja wiadomość nie została wysłana, a wpisane pola zachowaliśmy poniżej. Przekaż ją przez swoją pocztę, skopiuj treść lub zadzwoń bezpośrednio:';
+            feedback.appendChild(intro);
+
+            const actions = document.createElement('div');
+            actions.className = 'lead-fallback-actions';
+
+            const mailLink = document.createElement('a');
+            mailLink.className = 'btn btn-primary btn-sm';
+            mailLink.href = `mailto:${fallbackEmail}?subject=${encodeURIComponent('Zapytanie — Lofcik Studio')}&body=${encodeURIComponent(summary)}`;
+            mailLink.textContent = 'Wyślij przez swoją pocztę →';
+            actions.appendChild(mailLink);
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'btn btn-outline-light btn-sm';
+            copyBtn.textContent = 'Skopiuj treść wiadomości';
+            copyBtn.addEventListener('click', async () => {
+              try {
+                await navigator.clipboard.writeText(summary);
+                copyBtn.textContent = 'Skopiowano ✓';
+                window.setTimeout(() => {
+                  copyBtn.textContent = 'Skopiuj treść wiadomości';
+                }, 2200);
+              } catch {
+                copyBtn.textContent = 'Zaznacz i skopiuj z pola powyżej';
+                window.setTimeout(() => {
+                  copyBtn.textContent = 'Skopiuj treść wiadomości';
+                }, 2600);
+              }
+            });
+            actions.appendChild(copyBtn);
+
+            const phoneLink = document.createElement('a');
+            phoneLink.className = 'btn btn-outline-light btn-sm num';
+            phoneLink.href = fallbackPhone;
+            phoneLink.textContent = `Zadzwoń: ${fallbackPhoneDisplay}`;
+            actions.appendChild(phoneLink);
+
+            feedback.appendChild(actions);
           }
-          form.reset();
         }
       } catch (err) {
         if ((err as Error)?.name === 'AbortError') return;
@@ -333,7 +372,7 @@ const targetEmail = SITE_CONFIG.contact.email;
   }
 
   .lead-feedback {
-    padding: 0.9rem 1.1rem;
+    padding: 0.95rem 1.1rem;
     border-radius: var(--radius-xs);
     font-size: var(--text-sm);
     line-height: 1.5;
@@ -344,6 +383,28 @@ const targetEmail = SITE_CONFIG.contact.email;
     background-color: var(--sage-bg);
     color: var(--sage);
     border-left: 3px solid var(--sage);
+  }
+
+  .lead-feedback.is-info {
+    background-color: var(--bg-light);
+    color: var(--ink-on-light);
+    border: 1px solid var(--border-light);
+    border-left: 3px solid var(--brick);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .lead-feedback.is-info p {
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    line-height: 1.55;
+  }
+
+  :global(.lead-fallback-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   .lead-feedback.is-error {

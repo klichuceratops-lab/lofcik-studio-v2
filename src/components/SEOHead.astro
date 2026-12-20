@@ -7,6 +7,8 @@ export interface Props {
   description?: string;
   canonical?: string;
   ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
   ogType?: 'website' | 'article';
   noindex?: boolean;
   preloadImage?: string;
@@ -19,9 +21,10 @@ const {
   description = SITE_CONFIG.description,
   canonical,
   ogImage = '/images/hero-loft.webp',
+  ogImageWidth,
+  ogImageHeight,
   ogType = 'website',
-  // Wersja testowa na GitHub Pages — na produkcji (lofcikstudio.pl) zmień domyślnie na false
-  noindex = true,
+  noindex = import.meta.env.PUBLIC_ALLOW_INDEXING !== 'true',
   preloadImage,
   breadcrumbs = [],
   customSchema,
@@ -31,16 +34,33 @@ const fullTitle = title
   ? `${title} | ${SITE_CONFIG.name}`
   : `${SITE_CONFIG.name} — Mieszkania bez pośredników | Tarnowskie Góry, Bytom, Radzionków, Piekary`;
 
-const canonicalURL = canonical || new URL(Astro.url.pathname, SITE_CONFIG.url).toString();
+const rawBase = import.meta.env.BASE_URL || '/';
+const basePrefix = rawBase === '/' ? '' : rawBase.replace(/\/+$/, '');
+let routePath = Astro.url.pathname;
+if (basePrefix && (routePath === basePrefix || routePath.startsWith(`${basePrefix}/`))) {
+  routePath = routePath.slice(basePrefix.length) || '/';
+}
+const canonicalURL = canonical || new URL(routePath, SITE_CONFIG.url).toString();
+
 const resolvedOgImage = withBase(ogImage);
 const absoluteOgImage = resolvedOgImage.startsWith('http')
   ? resolvedOgImage
   : new URL(resolvedOgImage, Astro.site || SITE_CONFIG.url).toString();
+
+const isHeroImage = ogImage.includes('hero-loft');
+const resolvedOgWidth = ogImageWidth ?? (isHeroImage ? 1344 : 1152);
+const resolvedOgHeight = ogImageHeight ?? (isHeroImage ? 756 : 864);
 const resolvedPreloadImage = preloadImage ? withBase(preloadImage) : undefined;
+
+const cityNamesLower = new Set(SITE_CONFIG.serviceAreas.cities.map((c) => c.toLowerCase()));
+const uniqueNearbyTowns = SITE_CONFIG.serviceAreas.nearbyTowns.filter((t) => {
+  const baseName = t.split('(')[0].trim().toLowerCase();
+  return !cityNamesLower.has(baseName);
+});
 
 const localBusinessSchema = {
   '@context': 'https://schema.org',
-  '@type': 'RealEstateAgent',
+  '@type': 'LocalBusiness',
   '@id': `${SITE_CONFIG.url}/#organization`,
   name: SITE_CONFIG.name,
   legalName: SITE_CONFIG.legalName,
@@ -82,7 +102,7 @@ const localBusinessSchema = {
       '@type': 'Place',
       name: `${d}, Bytom`,
     })),
-    ...SITE_CONFIG.serviceAreas.nearbyTowns.map((t) => ({
+    ...uniqueNearbyTowns.map((t) => ({
       '@type': 'City',
       name: t,
     })),
@@ -121,9 +141,6 @@ if (customSchema) {
     schemas.push(customSchema);
   }
 }
-
-const googleFontsUrl =
-  'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600;700&display=swap';
 ---
 
 <meta charset="UTF-8" />
@@ -154,8 +171,8 @@ const googleFontsUrl =
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={absoluteOgImage} />
-<meta property="og:image:width" content="1344" />
-<meta property="og:image:height" content="840" />
+<meta property="og:image:width" content={String(resolvedOgWidth)} />
+<meta property="og:image:height" content={String(resolvedOgHeight)} />
 <meta property="og:image:alt" content={fullTitle} />
 
 <meta name="twitter:card" content="summary_large_image" />
@@ -163,20 +180,6 @@ const googleFontsUrl =
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={absoluteOgImage} />
 <meta name="twitter:image:alt" content={fullTitle} />
-
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href={googleFontsUrl} />
-<link id="gf-css" rel="stylesheet" href={googleFontsUrl} media="print" />
-<script is:inline>
-  (function () {
-    var l = document.getElementById('gf-css');
-    if (!l) return;
-    if (l.sheet) { l.media = 'all'; return; }
-    l.addEventListener('load', function () { l.media = 'all'; });
-  })();
-</script>
-<noscript><link rel="stylesheet" href={googleFontsUrl} /></noscript>
 
 {resolvedPreloadImage && (
   <link rel="preload" as="image" href={resolvedPreloadImage} fetchpriority="high" />

@@ -7,7 +7,7 @@ import FloorPlanBreakdown from '../../components/FloorPlanBreakdown.astro';
 import LeadForm from '../../components/LeadForm.astro';
 import { SITE_CONFIG } from '../../config/site';
 import { getDistrictSlugByName } from '../../data/districts';
-import { formatNumberPL } from '../../utils/format';
+import { formatNumberPL, getPricePerM2 } from '../../utils/format';
 import { withBase } from '../../utils/paths';
 
 export async function getStaticPaths() {
@@ -38,7 +38,6 @@ const {
   district,
   streetHint,
   price,
-  pricePerM2,
   area,
   rooms,
   floor,
@@ -48,6 +47,7 @@ const {
   ownership,
   completionDate,
   coverImage,
+  floorPlanImage,
   beforeImage,
   gallery,
   roomBreakdown,
@@ -58,11 +58,18 @@ const {
   nearbyPlaces,
 } = property.data;
 
+const isSold = status === 'sprzedane';
+const computedPricePerM2 = getPricePerM2(price, area);
 const standardInfo = SITE_CONFIG.finishStandards[finishStandard];
 const districtSlug = getDistrictSlugByName(district, city);
 const fmt = (n: number) => formatNumberPL(n);
 const resolvedCoverImage = withBase(coverImage);
-const propHref = withBase(`/mieszkania/${property.slug}`);
+
+const waBase = SITE_CONFIG.contact.whatsappHref.split('?')[0];
+const waText = isSold
+  ? `Dzień dobry, widzę zrealizowaną ofertę: ${title} (${city}, ${district}). Szukam podobnego mieszkania.`
+  : `Dzień dobry, interesuje mnie mieszkanie: ${title} (${city}, ${district}, ${fmt(price)} zł).`;
+const whatsappPropertyHref = `${waBase}?text=${encodeURIComponent(waText)}`;
 
 const similarProperties = allProperties
   .filter((p) => p.slug !== property.slug && p.data.status !== 'sprzedane')
@@ -117,7 +124,7 @@ const realEstateSchema = {
         ? 'https://schema.org/InStock'
         : 'https://schema.org/SoldOut',
     seller: {
-      '@type': 'RealEstateAgent',
+      '@type': 'LocalBusiness',
       name: SITE_CONFIG.legalName,
       telephone: SITE_CONFIG.contact.phoneDisplay,
     },
@@ -130,33 +137,17 @@ const lightboxItems = [
     ? [{ src: withBase(beforeImage), caption: 'Stan przed zmianą (archiwum Lofcik Studio)' }]
     : []),
 ];
-
-const comparePayload = JSON.stringify({
-  slug: property.slug,
-  title,
-  city,
-  district,
-  price,
-  pricePerM2,
-  area,
-  rooms,
-  floor,
-  standard: standardInfo.shortLabel,
-  heating,
-  adminRent,
-  image: resolvedCoverImage,
-  url: propHref,
-});
 ---
 
 <BaseLayout
   title={`${title} — ${city} (${area} m², ${rooms} pok.)`}
-  description={`${subtitle}. Mieszkanie na sprzedaż ${city} (${district}), ${fmt(price)} zł (${fmt(pricePerM2)} zł/m²). Stan: ${standardInfo.name}. 0% prowizji.`}
+  description={`${subtitle}. Mieszkanie na sprzedaż ${city} (${district}), ${fmt(price)} zł (${fmt(computedPricePerM2)} zł/m²). Stan: ${standardInfo.name}. 0% prowizji.`}
   ogImage={coverImage}
   preloadImage={coverImage}
   ogType="article"
   breadcrumbs={breadcrumbs}
   customSchema={realEstateSchema}
+  mobileCta={{ label: isSold ? 'Zapytaj o podobne' : 'Umów oględziny', href: '#zapytanie' }}
 >
   <section class="bp-surface-light prop-hero">
     <div class="container">
@@ -189,40 +180,31 @@ const comparePayload = JSON.stringify({
               {city}, <strong>{district}</strong> ({streetHint})
             </span>
             <div class="prop-utility-btns">
-              <button
-                type="button"
-                class="save-offer-btn utility-btn"
-                data-offer-slug={property.slug}
-                data-offer={comparePayload}
-                aria-pressed="false"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                </svg>
-                <span class="save-label">Zapisz</span>
-              </button>
               <button type="button" id="share-offer-btn" class="utility-btn">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                 </svg>
-                <span>Kopiuj link</span>
+                <span id="share-offer-label">Kopiuj link</span>
               </button>
+              <span id="share-offer-status" class="sr-only" aria-live="polite"></span>
             </div>
           </div>
         </div>
 
-        <div class="prop-price-panel num" data-spotlight="light">
-          <span class="prop-price-kicker">Cena bezpośrednia &middot; 0% prowizji</span>
+        <div class="prop-price-panel num">
+          <span class="prop-price-kicker">
+            {isSold ? 'Zrealizowana inwestycja (sprzedane)' : 'Cena bezpośrednia · 0% prowizji'}
+          </span>
           <strong class="prop-price-big">{fmt(price)} zł</strong>
           <span class="prop-price-meta">
-            {fmt(pricePerM2)} zł/m&sup2; &middot; {standardInfo.priceNote}
+            {fmt(computedPricePerM2)} zł/m&sup2; &middot; {standardInfo.priceNote}
           </span>
           <div class="prop-price-cta">
             <a href={SITE_CONFIG.contact.phoneHref} class="btn btn-primary" style="width: 100%;">
               Zadzwoń: {SITE_CONFIG.contact.phoneDisplay}
             </a>
             <a href="#zapytanie" class="btn btn-outline-light" style="width: 100%;">
-              Umów oględziny
+              {isSold ? 'Zapytaj o podobne mieszkanie' : 'Umów oględziny'}
             </a>
           </div>
         </div>
@@ -239,8 +221,8 @@ const comparePayload = JSON.stringify({
           <img
             src={resolvedCoverImage}
             alt={gallery[0]?.alt || title}
-            width="1200"
-            height="900"
+            width={coverImage.includes('hero-loft') ? 1344 : 1152}
+            height={coverImage.includes('hero-loft') ? 756 : 864}
             fetchpriority="high"
             loading="eager"
           />
@@ -255,7 +237,7 @@ const comparePayload = JSON.stringify({
               data-lightbox-open={idx + 1}
               aria-label={`Powiększ zdjęcie: ${item.caption}`}
             >
-              <img src={item.src} alt={item.caption} width="600" height="450" loading="lazy" />
+              <img src={item.src} alt={item.caption} width="1152" height="864" loading="lazy" />
               <span class="gallery-thumb-cap">{item.caption}</span>
             </button>
           ))}
@@ -268,7 +250,7 @@ const comparePayload = JSON.stringify({
   <section class="section surface-light">
     <div class="container prop-layout">
       <div class="prop-main">
-        <dl class="tech-grid num" data-spotlight="light">
+        <dl class="tech-grid num">
           <div><dt>Powierzchnia</dt><dd>{area.toString().replace('.', ',')} m&sup2;</dd></div>
           <div><dt>Liczba pokoi</dt><dd>{rooms}</dd></div>
           <div><dt>Piętro</dt><dd>{floor}</dd></div>
@@ -291,7 +273,7 @@ const comparePayload = JSON.stringify({
         </div>
 
         {roomBreakdown && roomBreakdown.length > 0 && (
-          <FloorPlanBreakdown rooms={roomBreakdown} totalArea={area} />
+          <FloorPlanBreakdown rooms={roomBreakdown} totalArea={area} floorPlanImage={floorPlanImage} />
         )}
 
         {renovationScope.length > 0 && (
@@ -321,7 +303,9 @@ const comparePayload = JSON.stringify({
           </div>
         )}
 
-        <PropertyCostCalculator price={price} title={title} />
+        {!isSold && (
+          <PropertyCostCalculator price={price} title={title} finishStandard={finishStandard} />
+        )}
 
         <div class="detail-block">
           <h2>Okolica — {district}, {city}</h2>
@@ -345,22 +329,30 @@ const comparePayload = JSON.stringify({
 
       <aside class="prop-sidebar" id="zapytanie">
         <div class="sidebar-card">
-          <span class="eyebrow">Zapytaj o ten lokal</span>
-          <h2 class="sidebar-h2">Umów prezentację bez pośredników</h2>
+          <span class="eyebrow">{isSold ? 'Zrealizowana oferta' : 'Zapytaj o ten lokal'}</span>
+          <h2 class="sidebar-h2">
+            {isSold ? 'Szukasz podobnego mieszkania?' : 'Umów prezentację bez pośredników'}
+          </h2>
           <p>
-            Zostaw numer — oddzwonimy tego samego dnia, odpowiemy na pytania i umówimy spokojne oględziny.
+            {isSold
+              ? 'Ten lokal jest już sprzedany — zostaw numer, a damy Ci znać przed publikacją podobnego mieszkania w regionie.'
+              : 'Zostaw numer — oddzwonimy tego samego dnia, odpowiemy na pytania i umówimy spokojne oględziny.'}
           </p>
 
           <LeadForm
             formId={`quick-inquiry-${property.slug}`}
             mode="contact"
             compact={true}
-            defaultMessage={`Dzień dobry, interesuje mnie mieszkanie: ${title} (${city}, ${district}, ${fmt(price)} zł). Proszę o kontakt.`}
-            submitLabel="Wyślij zapytanie o lokal"
+            defaultMessage={
+              isSold
+                ? `Dzień dobry, widzę zrealizowaną ofertę: ${title} (${city}, ${district}). Szukam podobnego mieszkania — proszę o kontakt przy nowych realizacjach.`
+                : `Dzień dobry, interesuje mnie mieszkanie: ${title} (${city}, ${district}, ${fmt(price)} zł). Proszę o kontakt.`
+            }
+            submitLabel={isSold ? 'Powiadom mnie o podobnych' : 'Wyślij zapytanie o lokal'}
           />
 
           <div class="sidebar-alt-actions">
-            <a href={SITE_CONFIG.contact.whatsappHref} target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm" style="width: 100%;">
+            <a href={whatsappPropertyHref} target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm" style="width: 100%;">
               Napisz na WhatsApp
             </a>
           </div>
@@ -387,7 +379,7 @@ const comparePayload = JSON.stringify({
             Wszystkie oferty &rarr;
           </a>
         </div>
-        <div class="similar-grid" data-spotlight-group>
+        <div class="similar-grid">
           {similarProperties.map((p) => (
             <PropertyCard property={p} />
           ))}
@@ -396,16 +388,18 @@ const comparePayload = JSON.stringify({
     </section>
   )}
 
-  <!-- Fullscreen Lightbox Dialog -->
-  <div id="lightbox" class="lb-backdrop" hidden role="dialog" aria-modal="true" aria-label="Galeria zdjęć mieszkania">
-    <button id="lb-close" type="button" class="lb-close" aria-label="Zamknij galerię">&times;</button>
-    <button id="lb-prev" type="button" class="lb-nav lb-prev" aria-label="Poprzednie zdjęcie">&lsaquo;</button>
-    <figure class="lb-figure">
-      <img id="lb-img" src="" alt="" draggable="false" />
-      <figcaption id="lb-cap"></figcaption>
-    </figure>
-    <button id="lb-next" type="button" class="lb-nav lb-next" aria-label="Następne zdjęcie">&rsaquo;</button>
-  </div>
+  <!-- Native Accessible Fullscreen Lightbox Dialog -->
+  <dialog id="lightbox" class="lb-dialog" aria-label="Galeria zdjęć mieszkania">
+    <div class="lb-inner">
+      <button id="lb-close" type="button" class="lb-close" aria-label="Zamknij galerię">&times;</button>
+      <button id="lb-prev" type="button" class="lb-nav lb-prev" aria-label="Poprzednie zdjęcie">&lsaquo;</button>
+      <figure class="lb-figure">
+        <img id="lb-img" src="" alt="" draggable="false" />
+        <figcaption id="lb-cap"></figcaption>
+      </figure>
+      <button id="lb-next" type="button" class="lb-nav lb-next" aria-label="Następne zdjęcie">&rsaquo;</button>
+    </div>
+  </dialog>
 </BaseLayout>
 
 <script define:vars={{ lightboxItems }}>
@@ -417,6 +411,8 @@ const comparePayload = JSON.stringify({
   const lbNext = document.getElementById('lb-next');
   const triggers = document.querySelectorAll('[data-lightbox-open]');
   const shareBtn = document.getElementById('share-offer-btn');
+  const shareLabel = document.getElementById('share-offer-label');
+  const shareStatus = document.getElementById('share-offer-status');
 
   let current = 0;
 
@@ -437,14 +433,19 @@ const comparePayload = JSON.stringify({
 
   function openLb(index) {
     render(index, 0);
-    if (lb) lb.hidden = false;
-    document.body.style.overflow = 'hidden';
+    if (lb && typeof lb.showModal === 'function' && !lb.open) {
+      lb.showModal();
+      document.body.style.overflow = 'hidden';
+    }
   }
 
   function closeLb() {
-    if (lb) lb.hidden = true;
-    document.body.style.overflow = '';
+    if (lb && lb.open) lb.close();
   }
+
+  lb?.addEventListener('close', () => {
+    document.body.style.overflow = '';
+  });
 
   triggers.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -457,10 +458,11 @@ const comparePayload = JSON.stringify({
   lbNext?.addEventListener('click', () => render(current + 1, 1));
 
   lb?.addEventListener('click', (e) => {
-    if (e.target === lb) closeLb();
+    if (e.target === lb || (e.target instanceof HTMLElement && e.target.classList.contains('lb-inner'))) {
+      closeLb();
+    }
   });
 
-  // Pointer/touch swipe gesture for lightbox navigation
   let swipeStartX = 0;
   let swipeActive = false;
   lbImg?.addEventListener('dragstart', (e) => e.preventDefault());
@@ -479,8 +481,7 @@ const comparePayload = JSON.stringify({
   });
 
   document.addEventListener('keydown', (e) => {
-    if (!lb || lb.hidden) return;
-    if (e.key === 'Escape') closeLb();
+    if (!lb || !lb.open) return;
     if (e.key === 'ArrowLeft') render(current - 1, -1);
     if (e.key === 'ArrowRight') render(current + 1, 1);
   });
@@ -488,10 +489,15 @@ const comparePayload = JSON.stringify({
   shareBtn?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      if (window.lofcikToast) window.lofcikToast('Link do oferty skopiowany');
+      if (shareLabel) shareLabel.textContent = 'Skopiowano link ✓';
+      if (shareStatus) shareStatus.textContent = 'Link do oferty został skopiowany do schowka.';
     } catch {
-      if (window.lofcikToast) window.lofcikToast('Skopiuj adres z paska przeglądarki');
+      if (shareLabel) shareLabel.textContent = 'Skopiuj adres z paska';
+      if (shareStatus) shareStatus.textContent = 'Nie udało się skopiować automatycznie. Skopiuj adres z paska przeglądarki.';
     }
+    window.setTimeout(() => {
+      if (shareLabel) shareLabel.textContent = 'Kopiuj link';
+    }, 2200);
   });
 </script>
 
@@ -577,16 +583,6 @@ const comparePayload = JSON.stringify({
 
   .utility-btn:hover {
     border-color: var(--ink-on-light);
-  }
-
-  .utility-btn.is-saved {
-    background: var(--brick);
-    border-color: var(--brick);
-    color: #ffffff;
-  }
-
-  .utility-btn.is-saved svg {
-    fill: currentColor;
   }
 
   .prop-price-panel {
@@ -902,16 +898,31 @@ const comparePayload = JSON.stringify({
     }
   }
 
-  /* Lightbox */
-  .lb-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 150;
+  /* Native fullscreen Lightbox <dialog> */
+  .lb-dialog {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
     background: rgba(12, 11, 10, 0.94);
+    color: var(--ink-on-dark);
+  }
+
+  .lb-dialog::backdrop {
+    background: rgba(12, 11, 10, 0.94);
+  }
+
+  .lb-inner {
+    width: 100%;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 2rem;
+    position: relative;
   }
 
   .lb-figure {

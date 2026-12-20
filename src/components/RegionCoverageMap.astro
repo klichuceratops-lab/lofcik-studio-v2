@@ -5,8 +5,18 @@ import { withBase } from '../utils/paths';
 
 const allProperties = await getCollection('mieszkania');
 
+const pluralLokal = (n: number) =>
+  n === 1 ? 'lokal' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'lokale' : 'lokali';
+
+const formatOfferCount = (active: number, total: number) => {
+  if (total === 0) return '0 lokali';
+  if (active === total) return `${total} ${pluralLokal(total)}`;
+  if (active === 0) return `0 akt. (${total} sprzedane)`;
+  return `${active} akt. / ${total} łącznie`;
+};
+
 const mapItems = DISTRICTS_SEO.map((d) => {
-  const count = allProperties.filter((p) => {
+  const matched = allProperties.filter((p) => {
     const pd = p.data.district.toLowerCase();
     const pc = p.data.city.toLowerCase();
     return (
@@ -14,7 +24,18 @@ const mapItems = DISTRICTS_SEO.map((d) => {
       (d.slug === 'bytom-stroszek-sucha-gora' && (pd.includes('stroszek') || pd.includes('sucha g'))) ||
       (d.zone === 'okolice' && pc === d.city.toLowerCase())
     );
-  }).length;
+  });
+
+  const totalCount = matched.length;
+  const activeCount = matched.filter((p) => p.data.status !== 'sprzedane').length;
+
+  const hasListings = totalCount > 0;
+  const catalogUrl = hasListings
+    ? d.zone === 'okolice'
+      ? withBase(`/mieszkania?city=${encodeURIComponent(d.city)}`)
+      : withBase(`/mieszkania?dzielnica=${encodeURIComponent(d.matchName)}`)
+    : withBase('/skup-mieszkan#wycena');
+  const catalogLabel = hasListings ? `Oferty: ${d.name}` : 'Zgłoś lokal / zapytaj';
 
   return {
     slug: d.slug,
@@ -25,21 +46,21 @@ const mapItems = DISTRICTS_SEO.map((d) => {
     avgPriceRange: d.avgPriceRange,
     popularLayouts: d.popularLayouts,
     lead: d.lead,
-    count,
+    totalCount,
+    activeCount,
     mapX: d.mapX,
     mapY: d.mapY,
     mapLabel: d.mapLabel || d.name,
     mapLabelOffsetX: d.mapLabelOffsetX || 0,
     mapLabelOffsetY: d.mapLabelOffsetY ?? -15,
     guideUrl: withBase(`/dzielnice/${d.slug}`),
-    catalogUrl: withBase(`/mieszkania?city=${encodeURIComponent(d.city)}`),
+    catalogUrl,
+    catalogLabel,
   };
 });
 
 const defaultItem = mapItems.find((m) => m.slug === 'bytom-miechowice') || mapItems[0];
-const formatOfferCount = (n: number) =>
-  n === 1 ? '1 lokal' : n >= 2 && n <= 4 ? `${n} lokale` : `${n} lokali`;
-const defaultCountLabel = formatOfferCount(defaultItem.count);
+const defaultCountLabel = formatOfferCount(defaultItem.activeCount, defaultItem.totalCount);
 ---
 
 <section id="obszar" class="section surface-light-alt map-section reveal" aria-labelledby="map-heading">
@@ -158,7 +179,7 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
       </div>
 
       <!-- Dynamic Info Card -->
-      <aside class="map-card" id="map-info-card" data-spotlight="light" data-map-items={JSON.stringify(mapItems)}>
+      <aside class="map-card" id="map-info-card" data-map-items={JSON.stringify(mapItems)}>
         <div class="map-card-top">
           <span class="map-card-city" data-mc="city">{defaultItem.city}</span>
           <span class="map-card-tag" data-mc="tag">{defaultItem.shortTag}</span>
@@ -176,7 +197,7 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
             <dd data-mc="layouts">{defaultItem.popularLayouts}</dd>
           </div>
           <div>
-            <dt>Aktywne i archiwalne oferty</dt>
+            <dt>Oferty w serwisie</dt>
             <dd data-mc="count">{defaultCountLabel}</dd>
           </div>
         </dl>
@@ -186,7 +207,7 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
             Przewodnik lokalny &rarr;
           </a>
           <a href={defaultItem.catalogUrl} class="btn btn-outline-light" data-mc-href="catalog">
-            Oferty: {defaultItem.city}
+            {defaultItem.catalogLabel}
           </a>
         </div>
       </aside>
@@ -204,9 +225,11 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
     avgPriceRange: string;
     popularLayouts: string;
     lead: string;
-    count: number;
+    totalCount: number;
+    activeCount: number;
     guideUrl: string;
     catalogUrl: string;
+    catalogLabel: string;
   }
 
   const card = document.getElementById('map-info-card');
@@ -216,8 +239,15 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
     const pins = document.querySelectorAll<HTMLElement>('[data-map-slug]');
     const chips = document.querySelectorAll<HTMLButtonElement>('[data-map-chip]');
 
-    const formatCount = (n: number) =>
-      n === 1 ? '1 lokal' : n >= 2 && n <= 4 ? `${n} lokale` : `${n} lokali`;
+    const pluralLokal = (n: number) =>
+      n === 1 ? 'lokal' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'lokale' : 'lokali';
+
+    const formatCount = (active: number, total: number) => {
+      if (total === 0) return '0 lokali';
+      if (active === total) return `${total} ${pluralLokal(total)}`;
+      if (active === 0) return `0 akt. (${total} sprzedane)`;
+      return `${active} akt. / ${total} łącznie`;
+    };
 
     function selectLocation(slug: string) {
       const item = bySlug.get(slug);
@@ -245,14 +275,14 @@ const defaultCountLabel = formatOfferCount(defaultItem.count);
       setText('lead', item.lead);
       setText('price', item.avgPriceRange);
       setText('layouts', item.popularLayouts);
-      setText('count', formatCount(item.count));
+      setText('count', formatCount(item.activeCount, item.totalCount));
 
       const guideLink = card?.querySelector<HTMLAnchorElement>('[data-mc-href="guide"]');
       const catalogLink = card?.querySelector<HTMLAnchorElement>('[data-mc-href="catalog"]');
       if (guideLink) guideLink.href = item.guideUrl;
       if (catalogLink) {
         catalogLink.href = item.catalogUrl;
-        catalogLink.textContent = `Oferty: ${item.city}`;
+        catalogLink.textContent = item.catalogLabel;
       }
 
       card?.classList.remove('panel-animate');

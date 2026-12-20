@@ -109,12 +109,12 @@ const districtFaqSchema = {
       </div>
 
       {districtProperties.length > 0 ? (
-        <div class="dist-cards" data-spotlight-group>
+        <div class="dist-cards">
           {districtProperties.map((property) => (
             <PropertyCard property={property} />
           ))}
           {districtProperties.length === 1 && (
-            <aside class="dist-prelaunch-card" data-spotlight="light">
+            <aside class="dist-prelaunch-card">
               <span class="eyebrow">Masz lokal {district.locative}?</span>
               <h3>Kupujemy i sprzedajemy w całej okolicy</h3>
               <p>
@@ -142,16 +142,16 @@ const districtFaqSchema = {
         </div>
       )}
 
-      <div class="dist-guide-grid" data-spotlight-group>
-        <article class="dist-guide-card" data-spotlight="light">
+      <div class="dist-guide-grid">
+        <article class="dist-guide-card">
           <h3>Charakterystyka zabudowy</h3>
           <p>{district.buildingCharacter}</p>
         </article>
-        <article class="dist-guide-card" data-spotlight="light">
+        <article class="dist-guide-card">
           <h3>Ogrzewanie i koszty utrzymania</h3>
           <p>{district.heatingAndCosts}</p>
         </article>
-        <article class="dist-guide-card" data-spotlight="light">
+        <article class="dist-guide-card">
           <h3>Codzienne życie i komunikacja</h3>
           <p>{district.lifestyleAndCommute}</p>
         </article>
@@ -182,7 +182,7 @@ const districtFaqSchema = {
             <span class="eyebrow">W zasięgu kilku minut</span>
             <h2>Inne dostępne mieszkania w okolicy</h2>
           </div>
-          <div class="dist-nearby-grid" data-spotlight-group>
+          <div class="dist-nearby-grid">
             {nearbyProperties.map((p) => (
               <PropertyCard property={p} />
             ))}

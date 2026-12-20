@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BuyerSellerCalculator from '../components/BuyerSellerCalculator.astro';
+import TransactionGuide from '../components/TransactionGuide.astro';
 import LeadForm from '../components/LeadForm.astro';
 import { SITE_CONFIG } from '../config/site';
 import { withBase } from '../utils/paths';
@@ -10,12 +11,35 @@ const breadcrumbs = [
   { name: 'Sprzedaj nam mieszkanie', url: '/skup-mieszkan' },
 ];
 
+const sellerFaqs = [
+  {
+    question: 'Jak wyliczacie cenę zakupu w porównaniu do cen z portali ogłoszeniowych?',
+    answer:
+      'Nasza propozycja uwzględnia realny zakres oraz koszt remontu, który bierzemy na siebie po zakupie. W zamian nie płacisz prowizji pośrednika (zwykle 2–4%), nie ponosisz wielomiesięcznego czynszu za pusty lokal i zamykasz sprzedaż z jedną, pewną stroną — bez ryzyka wycofania się kupującego z kredytu.',
+  },
+  {
+    question: 'Czy kupujecie mieszkania ze spadku, z zadłużeniem lub bez założonej księgi wieczystej?',
+    answer:
+      'Tak. Rozważamy lokale spadkowe, spółdzielcze własnościowe bez księgi wieczystej oraz mieszkania z zaległościami czynszowymi lub hipoteką — w takiej sytuacji pomagamy przejść przez formalności i bezpiecznie spłacamy zobowiązania bezpośrednio w akcie notarialnym.',
+  },
+  {
+    question: 'Kto pokrywa koszty notariusza i kiedy otrzymam przelew?',
+    answer:
+      'Warunki podziału kosztów notarialnych ustalamy przejrzyście przed podpisaniem umowy — najczęściej ponosimy je po naszej stronie. Pieniądze trafiają przelewem natychmiastowym lub z depozytu notarialnego bezpośrednio po podpisaniu aktu notarialnego.',
+  },
+  {
+    question: 'Czy muszę opróżniać lokal ze starych mebli i rzeczy przed sprzedażą?',
+    answer:
+      'Nie. Wystarczy zabrać rzeczy osobiste — stare meble, zabudowy czy sprzęt możemy usunąć we własnym zakresie po przekazaniu kluczy.',
+  },
+];
+
 const skupSchema = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: 'Bezpośredni zakup mieszkań — Tarnowskie Góry, Bytom (Miechowice, Stroszek), Radzionków, Piekary',
   provider: {
-    '@type': 'RealEstateAgent',
+    '@type': 'LocalBusiness',
     name: SITE_CONFIG.legalName,
     telephone: SITE_CONFIG.contact.phoneDisplay,
   },
@@ -36,13 +60,24 @@ const skupSchema = {
   description:
     'Bezpośredni zakup mieszkań w każdym stanie w Tarnowskich Górach, Bytomiu (Miechowice, Stroszek, Sucha Góra), Radzionkowie i Piekarach Śląskich bez pośredników.',
 };
+
+const skupFaqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: sellerFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
 ---
 
 <BaseLayout
   title="Sprzedaj nam mieszkanie — Tarnowskie Góry, Bytom (Miechowice, Stroszek), Radzionków"
   description="Chcesz sprzedać mieszkanie do remontu, starsze lub ze spadku w Tarnowskich Górach, Bytomiu (Miechowice, Stroszek), Radzionkowie lub Piekarach Śląskich? Kupimy je bezpośrednio, bez prowizji."
   breadcrumbs={breadcrumbs}
-  customSchema={skupSchema}
+  customSchema={[skupSchema, skupFaqSchema]}
+  mobileCta={{ label: 'Wyceń lokal', href: '#wycena' }}
 >
   <section class="section bp-surface-light skup-hero">
     <div class="container">
@@ -67,22 +102,22 @@ const skupSchema = {
 
   <section class="section surface-light">
     <div class="container">
-      <div class="skup-profiles reveal-stagger" data-spotlight-group>
-        <article class="skup-card" data-spotlight="light">
+      <div class="skup-profiles reveal-stagger">
+        <article class="skup-card">
           <span class="skup-num num">01</span>
           <h2>Lokale do remontu lub starsze</h2>
           <p>
             Mieszkania 1-, 2-, 3- i 4-pokojowe w blokach i kamienicach — od oryginalnego stanu sprzed lat po lokale wymagające generalnej modernizacji.
           </p>
         </article>
-        <article class="skup-card" data-spotlight="light">
+        <article class="skup-card">
           <span class="skup-num num">02</span>
           <h2>Mieszkania ze spadku lub puste</h2>
           <p>
             Nie musisz opróżniać lokalu ze starych mebli ani organizować remontu na odległość. Kupujemy mieszkanie w obecnym stanie i bierzemy formalności na siebie.
           </p>
         </article>
-        <article class="skup-card" data-spotlight="light">
+        <article class="skup-card">
           <span class="skup-num num">03</span>
           <h2>Spokój, dyskrecja i brak prowizji</h2>
           <p>
@@ -91,27 +126,57 @@ const skupSchema = {
         </article>
       </div>
 
-      <div style="margin-bottom: 3.5rem;">
-        <BuyerSellerCalculator defaultMode="sell" idPrefix="skup-calc" />
+      <BuyerSellerCalculator defaultMode="sell" idPrefix="skup-calc" />
+    </div>
+  </section>
+
+  <div class="skup-guide-wrap">
+    <TransactionGuide lockedMode="sell" showDocs={false} />
+  </div>
+
+  <section id="wycena" class="section surface-light-alt skup-form-section">
+    <div class="container skup-form-grid">
+      <div class="skup-form-copy">
+        <span class="eyebrow">Niezobowiązująca wycena</span>
+        <h2>Zostaw krótki opis swojego mieszkania</h2>
+        <p>
+          Oddzwonimy, dopytamy o szczegóły i umówimy się na spokojne obejrzenie lokalu. Po spotkaniu dostaniesz konkretną propozycję cenową i czas na przemyślenie.
+        </p>
+        <div class="skup-direct-box bp-surface-dark">
+          <span>Wolisz porozmawiać od razu?</span>
+          <a href={SITE_CONFIG.contact.phoneHref} class="num">{SITE_CONFIG.contact.phoneDisplay}</a>
+          <small>{SITE_CONFIG.contact.hours}</small>
+        </div>
       </div>
 
-      <div id="wycena" class="skup-form-grid">
-        <div class="skup-form-copy">
-          <span class="eyebrow">Niezobowiązująca wycena</span>
-          <h2>Zostaw krótki opis swojego mieszkania</h2>
-          <p>
-            Oddzwonimy, dopytamy o szczegóły i umówimy się na spokojne obejrzenie lokalu. Po spotkaniu dostaniesz konkretną propozycję cenową i czas na przemyślenie.
-          </p>
-          <div class="skup-direct-box bp-surface-dark" data-spotlight="dark">
-            <span>Wolisz porozmawiać od razu?</span>
-            <a href={SITE_CONFIG.contact.phoneHref} class="num">{SITE_CONFIG.contact.phoneDisplay}</a>
-            <small>{SITE_CONFIG.contact.hours}</small>
-          </div>
-        </div>
+      <div class="skup-form-box">
+        <LeadForm formId="buyout-valuation-form" mode="buyout" submitLabel="Wyślij zgłoszenie do wyceny" />
+      </div>
+    </div>
+  </section>
 
-        <div class="skup-form-box">
-          <LeadForm formId="buyout-valuation-form" mode="buyout" submitLabel="Wyślij zgłoszenie do wyceny" />
-        </div>
+  <section class="section surface-light skup-faq-section reveal">
+    <div class="container faq-wrap">
+      <div>
+        <span class="eyebrow">Pytania sprzedających</span>
+        <h2 class="skup-faq-title">Co warto wiedzieć przed sprzedażą?</h2>
+        <p class="skup-faq-sub">
+          Krótkie odpowiedzi o wycenie, formalnościach spadkowych, płatności u notariusza i starym wyposażeniu.
+        </p>
+      </div>
+
+      <div class="faq-list">
+        {sellerFaqs.map((faq, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary class="faq-q">
+              <span>{faq.question}</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">
+              <p>{faq.answer}</p>
+            </div>
+          </details>
+        ))}
       </div>
     </div>
   </section>
@@ -183,6 +248,15 @@ const skupSchema = {
     color: var(--ink-on-light-muted);
   }
 
+  .skup-guide-wrap {
+    border-top: 1px solid var(--border-light);
+  }
+
+  .skup-form-section {
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+  }
+
   .skup-form-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -247,5 +321,75 @@ const skupSchema = {
     border-top: 3px solid var(--brick);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-subtle);
+  }
+
+  /* Seller FAQ */
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 960px) {
+    .faq-wrap {
+      grid-template-columns: 0.65fr 1.35fr;
+      align-items: start;
+    }
+  }
+
+  .skup-faq-title {
+    font-size: var(--text-2xl);
+    margin-top: 0.35rem;
+  }
+
+  .skup-faq-sub {
+    color: var(--ink-on-light-muted);
+    font-size: var(--text-sm);
+    margin-top: 0.45rem;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--border-light);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .faq-q {
+    list-style: none;
+    cursor: pointer;
+    padding: 1.15rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--ink-on-light);
+  }
+
+  .faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-plus {
+    font-family: var(--font-sans);
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--brick-deep);
+    transition: transform var(--dur-fast) ease;
+    flex-shrink: 0;
+  }
+
+  .faq-item[open] .faq-plus {
+    transform: rotate(45deg);
+  }
+
+  .faq-a {
+    padding-bottom: 1.25rem;
+    color: var(--ink-on-light-muted);
+    font-size: var(--text-sm);
   }
 </style>

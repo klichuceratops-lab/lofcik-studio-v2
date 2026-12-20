@@ -10,8 +10,8 @@ const breadcrumbs = [
 ---
 
 <BaseLayout
-  title="Polityka cookies i pamięci lokalnej"
-  description="Informacje o plikach cookies i pamięci localStorage stosowanych w serwisie Lofcik Studio oraz możliwość zmiany ustawień zgód."
+  title="Polityka cookies"
+  description="Informacje o plikach cookies i zasobach lokalnych w serwisie Lofcik Studio — brak śledzących skryptów i brak lokalnego profilowania."
   breadcrumbs={breadcrumbs}
 >
   <section class="section bp-surface-light" style="padding-block: 3.25rem; border-bottom: 1px solid var(--border-light);">
@@ -21,113 +21,38 @@ const breadcrumbs = [
         <span class="sep" aria-hidden="true">/</span>
         <span>Polityka cookies</span>
       </nav>
-      <h1 style="font-size: var(--text-3xl);">Polityka cookies i pamięci lokalnej</h1>
+      <h1 style="font-size: var(--text-3xl);">Polityka cookies</h1>
     </div>
   </section>
 
   <section class="section surface-light">
     <div class="container prose" style="max-width: 52rem;">
-      <h2>1. Minimalne podejście do danych w przeglądarce</h2>
+      <h2>1. Brak plików śledzących i reklamowych</h2>
       <p>
-        Serwis <strong>{SITE_CONFIG.name}</strong> jest szybką stroną statyczną. Nie uruchamiamy zewnętrznych skryptów reklamowych, pikseli śledzących ani narzędzi analitycznych (takich jak Google Analytics czy Meta Pixel). Do zapamiętania Twoich wyborów korzystamy wyłącznie z pamięci lokalnej przeglądarki (<code>localStorage</code>).
+        Serwis <strong>{SITE_CONFIG.name}</strong> jest statyczną stroną informacyjną. Nie używamy żadnych plików cookies analitycznych, reklamowych ani marketingowych — nie uruchamiamy Google Analytics, Meta Pixel ani podobnych narzędzi śledzących.
       </p>
 
-      <div style="margin: 1.5rem 0 2rem;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="window.lofcikOpenCookies && window.lofcikOpenCookies()">
-          Otwórz ustawienia cookies
-        </button>
-      </div>
-
-      <h2>2. Wykaz stosowanych kluczy pamięci</h2>
-      <div class="cookie-table-wrap">
-        <table class="cookie-table">
-          <thead>
-            <tr>
-              <th>Klucz</th>
-              <th>Kategoria</th>
-              <th>Cel</th>
-              <th>Czas przechowywania</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>lofcik_consent_v1</code></td>
-              <td>Niezbędne</td>
-              <td>Zapamiętanie Twojego wyboru zgód dotyczących pamięci lokalnej.</td>
-              <td>Do wyczyszczenia danych przeglądarki lub zmiany wyboru</td>
-            </tr>
-            <tr>
-              <td><code>lofcik_saved_v1</code></td>
-              <td>Funkcjonalne</td>
-              <td>Zapisywanie wybranych ofert (do 3) w schowku porównywarki pomiędzy podstronami.</td>
-              <td>Do wyczyszczenia schowka lub cofnięcia zgody funkcjonalnej</td>
-            </tr>
-            <tr>
-              <td><code>lofcik_doc_checklist_v1</code></td>
-              <td>Funkcjonalne</td>
-              <td>Zapamiętanie zaznaczonych pozycji na checkliście 5 dokumentów transakcji.</td>
-              <td>Do odznaczenia lub cofnięcia zgody funkcjonalnej</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h2>3. Jak zarządzać ustawieniami?</h2>
+      <h2>2. Brak zapisywania danych w pamięci localStorage</h2>
       <p>
-        Swoją zgodę możesz w dowolnym momencie zmienić lub wycofać przyciskiem <strong>„Ustawienia cookies”</strong> dostępnym powyżej oraz w stopce każdej podstrony. Cofnięcie zgody funkcjonalnej natychmiast usuwa klucze <code>lofcik_saved_v1</code> oraz <code>lofcik_doc_checklist_v1</code> z przeglądarki.
+        Strona nie zapisuje żadnych danych użytkownika w pamięci <code>localStorage</code> ani <code>sessionStorage</code> przeglądarki. Dzięki temu nie wyświetlamy uciążliwego banera zgód na pliki cookies.
       </p>
 
-      <h2>4. Zasoby zewnętrzne</h2>
+      <h2>3. Czcionki i zasoby zewnętrzne</h2>
       <p>
-        Strona pobiera kroje pisma z usługi Google Fonts (<code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>) z dopasowanymi czcionkami zastępczymi (zero przesunięć układu), a po dobrowolnym kliknięciu kontaktu przez WhatsApp otwiera zewnętrzny komunikator zgodnie z jego polityką prywatności.
+        Wszystkie kroje pisma (Bricolage Grotesque oraz Inter) hostujemy lokalnie na naszym serwerze — podczas przeglądania strony przeglądarka nie łączy się z zewnętrznymi serwerami Google Fonts.
+      </p>
+      <p>
+        Połączenie z usługą zewnętrzną następuje wyłącznie po Twoim dobrowolnym kliknięciu linku do komunikatora WhatsApp lub odnośnika do Map Google (zgodnie z politykami prywatności tych dostawców), a w przypadku formularza — gdy wdrożona jest wysyłka przez Web3Forms.
+      </p>
+
+      <h2>4. Zarządzanie plikami cookies w przeglądarce</h2>
+      <p>
+        W każdej chwili możesz ograniczyć lub zablokować obsługę plików cookies w ustawieniach swojej przeglądarki internetowej. Nie wpłynie to na możliwość przeglądania ofert mieszkań w naszym serwisie.
       </p>
 
       <p style="margin-top: 2rem; font-size: var(--text-sm);">
-        Zobacz również: <a href={withBase('/polityka-prywatnosci')} style="color: var(--brick-deep); text-decoration: underline;">Polityka prywatności (RODO)</a> oraz <a href={withBase('/regulamin')} style="color: var(--brick-deep); text-decoration: underline;">Regulamin i polityka zwrotów</a>.
+        Zobacz również: <a href={withBase('/polityka-prywatnosci')} style="color: var(--brick-deep); text-decoration: underline;">Polityka prywatności (RODO)</a> oraz <a href={withBase('/regulamin')} style="color: var(--brick-deep); text-decoration: underline;">Regulamin serwisu</a>.
       </p>
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  .cookie-table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-sm);
-    background: #ffffff;
-    margin-bottom: 1.5rem;
-  }
-
-  .cookie-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 32rem;
-    font-size: var(--text-xs);
-  }
-
-  .cookie-table th,
-  .cookie-table td {
-    padding: 0.85rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid var(--border-light);
-    vertical-align: top;
-  }
-
-  .cookie-table thead th {
-    background: var(--bg-light);
-    font-weight: 700;
-    color: var(--ink-on-light);
-  }
-
-  .cookie-table tbody tr:last-child td {
-    border-bottom: 0;
-  }
-
-  .cookie-table code {
-    font-size: 0.72rem;
-    background: var(--bg-light-muted);
-    padding: 0.15rem 0.4rem;
-    border-radius: 5px;
-    color: var(--ink-on-light);
-  }
-</style>

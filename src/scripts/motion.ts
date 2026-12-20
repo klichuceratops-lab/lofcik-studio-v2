@@ -1,7 +1,7 @@
 /**
- * Lofcik Studio — Unified Architectural Motion & UX Engine (v2.4)
- * Strict WAI-ARIA tablist support, proximity spotlight, hero tilt, hover/touch prefetch,
- * pointerdown fast response, rapid-action pacing, FAQ accordions & scroll reveals.
+ * Lofcik Studio — Lightweight Architectural Motion & UX Engine (v2.5)
+ * Strict WAI-ARIA tablist support, range slider fills, hover/touch prefetch,
+ * FAQ accordions & scroll reveals.
  */
 
 declare global {
@@ -29,145 +29,8 @@ function initRangeSliders(): void {
   });
 }
 
-function initSpotlights(reducedMotion: boolean, canHover: boolean): void {
-  if (reducedMotion || !canHover) return;
-
-  document.querySelectorAll<HTMLElement>('[data-spotlight-group]').forEach((group) => {
-    let rafId = 0;
-    let lastX = 0;
-    let lastY = 0;
-
-    const getItems = () => Array.from(group.querySelectorAll<HTMLElement>('[data-spotlight]'));
-
-    const update = () => {
-      rafId = 0;
-      getItems().forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        const x = lastX - rect.left;
-        const y = lastY - rect.top;
-        el.style.setProperty('--mx', `${x.toFixed(1)}px`);
-        el.style.setProperty('--my', `${y.toFixed(1)}px`);
-
-        const inside = lastX >= rect.left && lastX <= rect.right && lastY >= rect.top && lastY <= rect.bottom;
-        const nearX = Math.max(0, Math.max(rect.left - lastX, lastX - rect.right));
-        const nearY = Math.max(0, Math.max(rect.top - lastY, lastY - rect.bottom));
-        const dist = Math.hypot(nearX, nearY);
-
-        el.style.setProperty('--spot-o', inside ? '1' : '0');
-        el.style.setProperty('--spot-border-o', dist < 180 ? '1' : '0');
-      });
-    };
-
-    group.addEventListener('pointermove', (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      if (!rafId) rafId = requestAnimationFrame(update);
-    });
-
-    group.addEventListener('pointerleave', () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      getItems().forEach((el) => {
-        el.style.setProperty('--spot-o', '0');
-        el.style.setProperty('--spot-border-o', '0');
-      });
-    });
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((el) => {
-    if (el.closest('[data-spotlight-group]')) return;
-
-    let rafId = 0;
-    let lastX = 0;
-    let lastY = 0;
-
-    const update = () => {
-      rafId = 0;
-      const rect = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${(lastX - rect.left).toFixed(1)}px`);
-      el.style.setProperty('--my', `${(lastY - rect.top).toFixed(1)}px`);
-      el.style.setProperty('--spot-o', '1');
-      el.style.setProperty('--spot-border-o', '1');
-    };
-
-    el.addEventListener('pointermove', (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      if (!rafId) rafId = requestAnimationFrame(update);
-    });
-
-    el.addEventListener('pointerleave', () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      el.style.setProperty('--spot-o', '0');
-      el.style.setProperty('--spot-border-o', '0');
-    });
-  });
-}
-
-function initTilt(reducedMotion: boolean, canHover: boolean): void {
-  if (reducedMotion || !canHover) return;
-
-  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
-    const floatEl = card.querySelector<HTMLElement>('[data-tilt-float]');
-    let rafId = 0;
-    let targetRx = 0;
-    let targetRy = 0;
-    let targetFx = 0;
-    let targetFy = 0;
-
-    card.style.transformStyle = 'preserve-3d';
-    card.style.willChange = 'transform';
-
-    const apply = () => {
-      rafId = 0;
-      card.style.transform = `perspective(1100px) rotateX(${targetRx.toFixed(2)}deg) rotateY(${targetRy.toFixed(2)}deg)`;
-      if (floatEl) {
-        floatEl.style.transform = `translate3d(${targetFx.toFixed(1)}px, ${targetFy.toFixed(1)}px, 24px)`;
-      }
-    };
-
-    card.addEventListener('pointerenter', (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      card.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)';
-      if (floatEl) floatEl.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-    });
-
-    card.addEventListener('pointermove', (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      const rect = card.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width - 0.5;
-      const py = (e.clientY - rect.top) / rect.height - 0.5;
-      targetRy = px * 7;
-      targetRx = -py * 7;
-      targetFx = -px * 12;
-      targetFy = -py * 10;
-      if (!rafId) rafId = requestAnimationFrame(apply);
-    });
-
-    card.addEventListener('pointerleave', () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      card.style.transition = 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)';
-      card.style.transform = '';
-      if (floatEl) {
-        floatEl.style.transition = 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)';
-        floatEl.style.transform = '';
-      }
-    });
-  });
-}
-
 function initSlidingTabs(): void {
-  const shells = document.querySelectorAll<HTMLElement>('.seg-tabs-shell, .ba-tabs-shell');
+  const shells = document.querySelectorAll<HTMLElement>('.seg-tabs-shell');
 
   shells.forEach((shell) => {
     const tablist = shell.querySelector<HTMLElement>('[role="tablist"]');
@@ -245,60 +108,6 @@ function initSlidingTabs(): void {
     window.addEventListener('resize', () => move(true));
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => move(true)).catch(() => {});
-    }
-  });
-}
-
-function initFastPress(): void {
-  const selector = '.seg-tab, .ba-tab, .bs-preset, .city-pill';
-  document.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(selector);
-      if (!target || target.disabled) return;
-      target.dataset.pdownHandled = String(Date.now());
-      target.click();
-    },
-    { capture: true }
-  );
-
-  document.addEventListener(
-    'click',
-    (e) => {
-      if (e.detail === 0) return; // Allow keyboard Enter/Space clicks
-      const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(selector);
-      if (!target || !target.dataset.pdownHandled) return;
-      const elapsed = Date.now() - Number(target.dataset.pdownHandled);
-      delete target.dataset.pdownHandled;
-      if (elapsed < 600) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
-    },
-    { capture: true }
-  );
-}
-
-function initCheckboxBursts(): void {
-  let lastTickTime = 0;
-
-  document.addEventListener('change', (e) => {
-    const target = e.target as HTMLInputElement | null;
-    if (!target || !target.matches('.ui-check-input')) return;
-    const wrap = target.closest<HTMLElement>('.ui-check-wrap');
-    if (!wrap) return;
-
-    const now = Date.now();
-    const isRapid = now - lastTickTime < 450;
-    lastTickTime = now;
-
-    wrap.classList.toggle('is-rapid', isRapid);
-    wrap.classList.remove('is-just-checked');
-    if (target.checked && !isRapid) {
-      void wrap.offsetWidth;
-      wrap.classList.add('is-just-checked');
-      window.setTimeout(() => wrap.classList.remove('is-just-checked'), 650);
     }
   });
 }
@@ -467,14 +276,9 @@ export function initMotion(): void {
   window.lofcikMotionInit = true;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   initRangeSliders();
-  initSpotlights(reducedMotion, canHover);
-  initTilt(reducedMotion, canHover);
   initSlidingTabs();
-  initFastPress();
-  initCheckboxBursts();
   initPrefetch();
   initSmoothAccordions(reducedMotion);
   initScrollReveals();

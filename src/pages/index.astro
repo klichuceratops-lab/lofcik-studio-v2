@@ -4,10 +4,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertyCard from '../components/PropertyCard.astro';
 import BuyerSellerCalculator from '../components/BuyerSellerCalculator.astro';
 import RegionCoverageMap from '../components/RegionCoverageMap.astro';
-import BeforeAfterSlider from '../components/BeforeAfterSlider.astro';
 import TransactionGuide from '../components/TransactionGuide.astro';
 import BuyoutBanner from '../components/BuyoutBanner.astro';
 import { SITE_CONFIG } from '../config/site';
+import { formatNumberPL } from '../utils/format';
 import { withBase } from '../utils/paths';
 
 const allProperties = (await getCollection('mieszkania')).sort(
@@ -18,8 +18,21 @@ const activeProperties = allProperties.filter(
   (p) => p.data.status === 'dostepne' || p.data.status === 'w-przygotowaniu'
 );
 
-// Top 3 na stronie głównej: Śródmieście TG, Bytom Miechowice, Osada Jana TG
-const featuredThree = activeProperties.slice(0, 3);
+const heroProperty = activeProperties[0] || allProperties[0];
+const featuredThree = activeProperties
+  .filter((p) => p.slug !== heroProperty.slug)
+  .slice(0, 3);
+
+const heroStandard = SITE_CONFIG.finishStandards[heroProperty.data.finishStandard || 'pod-klucz'];
+const isHeroLoft = heroProperty.data.coverImage.includes('hero-loft');
+const heroImgWidth = isHeroLoft ? 1344 : 1152;
+const heroImgHeight = isHeroLoft ? 756 : 864;
+const heroRoomsWord =
+  heroProperty.data.rooms === 1
+    ? 'pokój'
+    : heroProperty.data.rooms >= 2 && heroProperty.data.rooms <= 4
+      ? 'pokoje'
+      : 'pokoi';
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -47,10 +60,11 @@ const itemListSchema = {
 <BaseLayout
   title="Mieszkania bez pośredników (0%) — Tarnowskie Góry, Bytom Miechowice, Stroszek"
   description="Lofcik Studio: bezpośrednia sprzedaż mieszkań bez prowizji (0%) oraz spokojny skup lokali w każdym stanie. Tarnowskie Góry, Bytom (Miechowice, Stroszek, Sucha Góra), Radzionków, Piekary Śląskie."
-  preloadImage="/images/hero-loft.webp"
+  preloadImage={heroProperty.data.coverImage}
+  ogImage={heroProperty.data.coverImage}
   customSchema={[faqSchema, itemListSchema]}
 >
-  <!-- 1. CRISP, ANIMATED MODERN HERO -->
+  <!-- 1. HERO -->
   <section class="hero bp-surface-light">
     <div class="container hero-grid">
       <div class="hero-copy">
@@ -92,33 +106,34 @@ const itemListSchema = {
 
       <figure class="hero-visual hero-anim hero-anim-3">
         <a
-          href={withBase('/mieszkania/srodmiescie-loft-w-kamienicy-wysokie-wnetrze')}
+          href={withBase(`/mieszkania/${heroProperty.slug}`)}
           class="hero-photo-link"
-          data-tilt
         >
           <img
-            src={withBase('/images/hero-loft.webp')}
-            alt="Mieszkanie na sprzedaż w Tarnowskich Górach — Lofcik Studio"
-            width="1344"
-            height="840"
+            src={withBase(heroProperty.data.coverImage)}
+            alt={`${heroProperty.data.title} — ${heroProperty.data.city}, ${heroProperty.data.district}`}
+            width={heroImgWidth}
+            height={heroImgHeight}
             fetchpriority="high"
             loading="eager"
             decoding="async"
             class="hero-photo-anim"
           />
-          <div class="hero-floating-card num" data-tilt-float>
+          <div class="hero-floating-card num">
             <div>
-              <strong>Śródmieście · 62 m&sup2; · 3 pokoje</strong>
-              <span>Gotowe pod klucz &middot; 0% prowizji</span>
+              <strong>
+                {heroProperty.data.district} &middot; {heroProperty.data.area.toString().replace('.', ',')} m&sup2; &middot; {heroProperty.data.rooms} {heroRoomsWord}
+              </strong>
+              <span>{heroStandard.shortLabel} &middot; 0% prowizji</span>
             </div>
-            <span class="hero-floating-price">519 000 zł &rarr;</span>
+            <span class="hero-floating-price">{formatNumberPL(heroProperty.data.price)} zł &rarr;</span>
           </div>
         </a>
       </figure>
     </div>
   </section>
 
-  <!-- 2. COMPACT 3-CARD FEATURED OFFERS (TG + BYTOM MIECHOWICE) -->
+  <!-- 2. FEATURED OFFERS (EXCLUDING HERO PROPERTY) -->
   <section id="oferty" class="section surface-light reveal">
     <div class="container">
       <div class="section-head-row">
@@ -131,13 +146,13 @@ const itemListSchema = {
         </a>
       </div>
 
-      <div class="featured-grid reveal-stagger" data-spotlight-group>
+      <div class="featured-grid reveal-stagger">
         {featuredThree.map((property) => (
           <PropertyCard property={property} />
         ))}
       </div>
 
-      <div class="catalog-more-bar" data-spotlight="light">
+      <div class="catalog-more-bar">
         <p>
           Szukasz konkretnego miasta (np. Bytom Miechowice, Stroszek), budżetu lub metrażu?
         </p>
@@ -158,10 +173,73 @@ const itemListSchema = {
   <!-- 4. INTERACTIVE REGIONAL COVERAGE MAP -->
   <RegionCoverageMap />
 
-  <!-- 5. BEFORE / AFTER SLIDER -->
-  <BeforeAfterSlider />
+  <!-- 5. ABOUT / DIRECT OWNER ACCOUNTABILITY -->
+  <section id="o-nas" class="section bp-surface-light about-section reveal" aria-labelledby="about-heading">
+    <div class="container about-grid">
+      <div class="about-copy">
+        <span class="eyebrow">Kim jesteśmy</span>
+        <h2 id="about-heading" class="section-title">
+          Rozmawiasz bezpośrednio z właścicielem — bez agencji i presji
+        </h2>
+        <p class="about-lead">
+          {SITE_CONFIG.name} to lokalna firma działająca na rynku mieszkaniowym Tarnowskich Gór, Bytomia, Radzionkowa i Piekar Śląskich. Nie pośredniczymy — każde mieszkanie w naszej ofercie należy bezpośrednio do nas, a skupowane lokale nabywamy na własny rachunek.
+        </p>
 
-  <!-- 6. TRANSACTION GUIDE + INTERACTIVE 5-DOC CHECKLIST -->
+        <ul class="about-points">
+          <li>
+            <strong>Bezpośrednia własność i 0% prowizji</strong>
+            <span>Nie pobieramy opłat pośredniczych ani przy sprzedaży naszych mieszkań, ani przy zakupie Twojego lokalu.</span>
+          </li>
+          <li>
+            <strong>Pełna jawność stanu prawnego i technicznego</strong>
+            <span>Numer księgi wieczystej, wysokość czynszu oraz zakres wykonanych lub planowanych prac poznajesz przed decyzją.</span>
+          </li>
+          <li>
+            <strong>Spokojne oględziny i elastyczne terminy</strong>
+            <span>Bez tłumów oglądających i ponaglania przy podpisywaniu umowy — dopasowujemy termin notariusza do obu stron.</span>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="about-card num">
+        <div class="about-card-head">
+          <div class="about-avatar" aria-hidden="true">GK</div>
+          <div>
+            <strong>{SITE_CONFIG.owner}</strong>
+            <span>Właściciel &middot; {SITE_CONFIG.name}</span>
+          </div>
+        </div>
+        <p class="about-card-quote">
+          „Zależy mi na tym, żeby każda transakcja — czy kupujesz pierwsze mieszkanie, czy sprzedajesz lokal po rodzinie — była prosta, uczciwa i bez niepotrzebnego stresu.”
+        </p>
+        <dl class="about-card-meta">
+          <div>
+            <dt>Firma</dt>
+            <dd>{SITE_CONFIG.legalName}</dd>
+          </div>
+          <div>
+            <dt>Siedziba</dt>
+            <dd>{SITE_CONFIG.company.street}, {SITE_CONFIG.company.postalCode} {SITE_CONFIG.company.city}</dd>
+          </div>
+          <div>
+            <dt>CEIDG</dt>
+            <dd>NIP {SITE_CONFIG.company.nip} &middot; REGON {SITE_CONFIG.company.regon}</dd>
+          </div>
+          <div>
+            <dt>Kontakt bezpośredni</dt>
+            <dd>
+              <a href={SITE_CONFIG.contact.phoneHref}>{SITE_CONFIG.contact.phoneDisplay}</a> ({SITE_CONFIG.contact.hours})
+            </dd>
+          </div>
+        </dl>
+        <a href={withBase('/kontakt#formularz')} class="btn btn-dark" style="width: 100%;">
+          Porozmawiajmy bezpośrednio &rarr;
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 6. TRANSACTION GUIDE + STATIC 5-DOC VERIFICATION -->
   <TransactionGuide />
 
   <!-- 7. HIGH-CONTRAST DARK BUYOUT CARD -->
@@ -411,6 +489,163 @@ const itemListSchema = {
 
   .calc-wrap-section {
     padding-top: 0;
+  }
+
+  /* About / Owner section */
+  .about-section {
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .about-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3rem;
+      align-items: center;
+    }
+  }
+
+  .about-lead {
+    margin-top: 0.9rem;
+    color: var(--ink-on-light-muted);
+    font-size: var(--text-base);
+    max-width: 58ch;
+  }
+
+  .about-points {
+    list-style: none;
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .about-points li {
+    padding-left: 1.25rem;
+    position: relative;
+  }
+
+  .about-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65rem;
+    width: 0.55rem;
+    height: 2px;
+    background-color: var(--brick);
+  }
+
+  .about-points strong {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--ink-on-light);
+  }
+
+  .about-points span {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    margin-top: 0.15rem;
+  }
+
+  .about-card {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--brick);
+    border-radius: var(--radius-md);
+    padding: clamp(1.5rem, 3vw, 2rem);
+    box-shadow: var(--shadow-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .about-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .about-avatar {
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 50%;
+    background: var(--bg-dark);
+    color: var(--brass);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .about-card-head strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    color: var(--ink-on-light);
+    line-height: 1.15;
+  }
+
+  .about-card-head span {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
+    margin-top: 0.15rem;
+  }
+
+  .about-card-quote {
+    font-size: var(--text-sm);
+    color: var(--ink-on-light);
+    line-height: 1.6;
+    font-style: italic;
+    padding: 0.95rem 1rem;
+    background: var(--bg-light);
+    border-radius: var(--radius-xs);
+    border-left: 2px solid var(--brick);
+  }
+
+  .about-card-meta {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: var(--text-xs);
+    border-top: 1px solid var(--border-light);
+    padding-top: 1rem;
+  }
+
+  .about-card-meta div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .about-card-meta dt {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--ink-on-light-muted);
+  }
+
+  .about-card-meta dd {
+    margin: 0;
+    color: var(--ink-on-light);
+    font-weight: 500;
+  }
+
+  .about-card-meta a {
+    color: var(--brick-deep);
+    font-weight: 700;
+    text-decoration: underline;
   }
 
   /* FAQ */

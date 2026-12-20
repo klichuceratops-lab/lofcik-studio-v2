@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { SITE_CONFIG } from '../config/site';
 import { getDistrictSlugByName } from '../data/districts';
-import { formatNumberPL } from '../utils/format';
+import { formatNumberPL, getPricePerM2 } from '../utils/format';
 import { withBase } from '../utils/paths';
 
 export interface Props {
@@ -17,21 +17,22 @@ const {
   city,
   district,
   price,
-  pricePerM2,
   area,
   rooms,
   floor,
-  heating,
-  adminRent,
   order,
   coverImage,
 } = property.data;
 
 const standard = SITE_CONFIG.finishStandards[finishStandard];
 const districtSlug = getDistrictSlugByName(district, city);
+const computedPricePerM2 = getPricePerM2(price, area);
 const fmt = (n: number) => formatNumberPL(n);
 const propHref = withBase(`/mieszkania/${property.slug}`);
 const resolvedImage = withBase(coverImage);
+const isHeroImage = coverImage.includes('hero-loft');
+const imgWidth = isHeroImage ? 1344 : 1152;
+const imgHeight = isHeroImage ? 756 : 864;
 
 const statusLabels: Record<typeof status, string> = {
   dostepne: 'Dostępne',
@@ -41,28 +42,10 @@ const statusLabels: Record<typeof status, string> = {
 };
 
 const locationLabel = city === 'Tarnowskie Góry' ? district : `${city} · ${district}`;
-
-const comparePayload = JSON.stringify({
-  slug: property.slug,
-  title,
-  city,
-  district,
-  price,
-  pricePerM2,
-  area,
-  rooms,
-  floor,
-  standard: standard.shortLabel,
-  heating,
-  adminRent,
-  image: resolvedImage,
-  url: propHref,
-});
 ---
 
 <article
   class="prop-card"
-  data-spotlight="light"
   data-status={status}
   data-standard={finishStandard}
   data-city={city}
@@ -70,7 +53,7 @@ const comparePayload = JSON.stringify({
   data-rooms={rooms}
   data-price={price}
   data-area={area}
-  data-ppm={pricePerM2}
+  data-ppm={computedPricePerM2}
   data-order={order}
 >
   <div class="prop-media-wrap">
@@ -78,8 +61,8 @@ const comparePayload = JSON.stringify({
       <img
         src={resolvedImage}
         alt={`${title} — ${district}, ${city}`}
-        width="800"
-        height="500"
+        width={imgWidth}
+        height={imgHeight}
         loading="lazy"
         decoding="async"
       />
@@ -88,19 +71,6 @@ const comparePayload = JSON.stringify({
       <span class={`tag tag-${status}`}>{statusLabels[status]}</span>
       <span class={`tag tag-${finishStandard}`}>{standard.shortLabel}</span>
     </div>
-    <button
-      type="button"
-      class="save-offer-btn card-save-btn"
-      data-offer-slug={property.slug}
-      data-offer={comparePayload}
-      aria-pressed="false"
-      aria-label="Zapisz ofertę do porównania"
-      title="Zapisz do porównania"
-    >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-      </svg>
-    </button>
   </div>
 
   <div class="prop-body">
@@ -122,7 +92,7 @@ const comparePayload = JSON.stringify({
     <div class="prop-footer">
       <div class="prop-price-wrap num">
         <span class="prop-price">{fmt(price)} zł</span>
-        <span class="prop-ppm">{fmt(pricePerM2)} zł/m&sup2; &middot; 0% prowizji</span>
+        <span class="prop-ppm">{fmt(computedPricePerM2)} zł/m&sup2; &middot; 0% prowizji</span>
       </div>
       <a href={propHref} class="prop-arrow" aria-label={`Zobacz ofertę: ${title}`}>
         &rarr;
@@ -149,7 +119,7 @@ const comparePayload = JSON.stringify({
   }
 
   .prop-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-lift);
     border-color: var(--border-light-strong);
   }
@@ -173,55 +143,19 @@ const comparePayload = JSON.stringify({
   }
 
   .prop-card:hover .prop-media img {
-    transform: scale(1.055);
+    transform: scale(1.045);
   }
 
   .prop-badges {
     position: absolute;
     top: 0.75rem;
     left: 0.75rem;
-    right: 3.3rem;
+    right: 0.75rem;
     display: flex;
     gap: 0.4rem;
     flex-wrap: wrap;
     pointer-events: none;
     z-index: 5;
-  }
-
-  .card-save-btn {
-    position: absolute;
-    top: 0.7rem;
-    right: 0.7rem;
-    z-index: 6;
-    width: 2.15rem;
-    height: 2.15rem;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--ink-on-light);
-    display: grid;
-    place-items: center;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease,
-      transform 240ms var(--ease-spring);
-  }
-
-  .card-save-btn:hover {
-    transform: scale(1.1);
-    color: var(--brick);
-  }
-
-  .card-save-btn.is-saved {
-    background: var(--brick);
-    border-color: var(--brick);
-    color: #ffffff;
-  }
-
-  .card-save-btn.is-saved svg {
-    fill: currentColor;
   }
 
   .prop-body {

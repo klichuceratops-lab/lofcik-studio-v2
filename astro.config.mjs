@@ -2,8 +2,8 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://klichuceratops-lab.github.io',
-  base: '/lofcik-studio-v2',
+  site: process.env.SITE_URL || 'https://klichuceratops-lab.github.io',
+  base: process.env.BASE_PATH || '/lofcik-studio-v2',
   output: 'static',
   compressHTML: true,
   integrations: [

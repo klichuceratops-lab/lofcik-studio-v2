@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../utils/paths';
+
 export interface RoomItem {
   name: string;
   area: number;
@@ -8,9 +10,10 @@ export interface RoomItem {
 export interface Props {
   rooms: RoomItem[];
   totalArea: number;
+  floorPlanImage?: string;
 }
 
-const { rooms, totalArea } = Astro.props;
+const { rooms, totalArea, floorPlanImage } = Astro.props;
 const maxArea = Math.max(...rooms.map((r) => r.area), 1);
 ---
 
@@ -19,6 +22,17 @@ const maxArea = Math.max(...rooms.map((r) => r.area), 1);
     <h2 id="fp-heading" class="fp-title">Rozkład pomieszczeń</h2>
     <span class="fp-total num">Łącznie {totalArea.toString().replace('.', ',')} m&sup2;</span>
   </div>
+
+  {floorPlanImage && (
+    <figure class="fp-plan-figure">
+      <img
+        src={withBase(floorPlanImage)}
+        alt="Rzut 2D mieszkania z układem pomieszczeń"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+  )}
 
   <ul class="fp-list">
     {rooms.map((room) => {
@@ -39,6 +53,12 @@ const maxArea = Math.max(...rooms.map((r) => r.area), 1);
       );
     })}
   </ul>
+
+  {!floorPlanImage && (
+    <p class="fp-hint">
+      Dokładny rzut z wymiarami ścian przekazujemy w trakcie oględzin lub mailowo na życzenie.
+    </p>
+  )}
 </section>
 
 <style>
@@ -68,6 +88,20 @@ const maxArea = Math.max(...rooms.map((r) => r.area), 1);
     font-size: var(--text-sm);
     font-weight: 700;
     color: var(--brick-deep);
+  }
+
+  .fp-plan-figure {
+    margin: 0 0 1.35rem;
+    padding: 0.75rem;
+    background-color: var(--bg-light);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+  }
+
+  .fp-plan-figure img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-xs);
   }
 
   .fp-list {
@@ -110,5 +144,13 @@ const maxArea = Math.max(...rooms.map((r) => r.area), 1);
   .fp-bar-fill {
     height: 100%;
     background-color: var(--brick);
+  }
+
+  .fp-hint {
+    margin-top: 1.15rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-light);
+    font-size: var(--text-xs);
+    color: var(--ink-on-light-muted);
   }
 </style>

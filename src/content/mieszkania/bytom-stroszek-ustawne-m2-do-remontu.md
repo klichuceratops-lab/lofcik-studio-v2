@@ -25,7 +25,7 @@ gallery:
     room: "Pokój dzienny (stan wyjściowy)"
   - url: "/images/stare-tarnowice-shell.webp"
     alt: "Widok poglądowy przestrzeni o podobnych proporcjach po pracach bazowych"
-    room: "Pogład — układ mieszkania"
+    room: "Podgląd — układ mieszkania"
 roomBreakdown:
   - name: "Pokój dzienny"
     area: 17.5

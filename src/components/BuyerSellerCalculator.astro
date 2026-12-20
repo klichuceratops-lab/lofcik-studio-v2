@@ -14,7 +14,6 @@ const buyoutUrl = withBase('/skup-mieszkan');
 <section
   id={idPrefix}
   class="bs-calc-section reveal"
-  data-spotlight="light"
   data-default-mode={defaultMode}
   data-catalog-url={catalogUrl}
   data-buyout-url={buyoutUrl}
@@ -110,7 +109,7 @@ const buyoutUrl = withBase('/skup-mieszkan');
           />
         </div>
 
-        <label class="bs-toggle-row is-checked" data-spotlight="light">
+        <label class="bs-toggle-row is-checked">
           <span class="ui-switch">
             <input type="checkbox" checked class="ui-switch-input" data-input="buy-first-home" />
             <span class="ui-switch-track" aria-hidden="true">
@@ -201,8 +200,8 @@ const buyoutUrl = withBase('/skup-mieszkan');
           <label class="bs-label-plain" for={`${idPrefix}-sell-cond`}>Obecny stan mieszkania</label>
           <select id={`${idPrefix}-sell-cond`} class="field-select" data-input="sell-cond">
             <option value="Do generalnego remontu">Do generalnego remontu</option>
-            <option value="Do odświeżenia / starszy standard">Do odświeżenia / starszy standard</option>
-            <option value="Zadbane / gotowe do zamieszkania">Zadbane / gotowe do zamieszkania</option>
+            <option value="Do odświeżenia / starszy standard">Do odświeżenia / starsze</option>
+            <option value="Zadbane / gotowe do zamieszkania">Zadbane / do zamieszkania</option>
             <option value="Mieszkanie ze spadku / ze starymi meblami">Ze spadku / ze starymi meblami</option>
           </select>
         </div>
@@ -245,8 +244,8 @@ const buyoutUrl = withBase('/skup-mieszkan');
       </div>
 
       <div class="bs-results num">
-        <div class="bs-compare-cards" data-spotlight-group>
-          <div class="bs-cmp-card bs-cmp-muted" data-spotlight="light">
+        <div class="bs-compare-cards">
+          <div class="bs-cmp-card bs-cmp-muted">
             <span class="bs-cmp-kicker">Przez biuro / portale</span>
             <strong data-res="sell-agency-cost">-12 250 zł</strong>
             <ul>
@@ -256,19 +255,19 @@ const buyoutUrl = withBase('/skup-mieszkan');
             </ul>
           </div>
 
-          <div class="bs-cmp-card bs-cmp-accent" data-spotlight="dark">
+          <div class="bs-cmp-card bs-cmp-accent">
             <span class="bs-cmp-kicker">Bezpośrednio do Lofcik Studio</span>
-            <strong>0 zł kosztów</strong>
+            <strong>0 zł prowizji</strong>
             <ul>
               <li>Prowizja pośrednika: <strong>0 zł</strong></li>
-              <li>Czas oczekiwania: <strong>0 mies.</strong></li>
-              <li>1 spotkanie i termin u notariusza pod Ciebie</li>
+              <li>Termin u notariusza: <strong>nawet w kilka dni</strong></li>
+              <li>1 spotkanie, bez remontu i opróżniania lokalu</li>
             </ul>
           </div>
         </div>
 
         <p class="bs-note">
-          Konkretną kwotę proponujemy uczciwie po krótkich oględzinach — bez presji i bez wiążących umów przed decyzją.
+          Wycena uwzględnia koszty i ryzyko remontu po naszej stronie, ale oszczędzasz prowizję biura, wielomiesięczny czynsz i stres — konkretną kwotę podajemy po oględzinach bez żadnej presji.
         </p>
 
         <a
